@@ -27,6 +27,8 @@ jobs:
         run: pnpm install
       - name: Build library
         run: pnpm --filter captions.js build
+      - name: Check preset stories match the presets
+        run: pnpm --filter captions-storybook stories:check
       - name: Run Chromatic
         uses: chromaui/action@latest
         with:

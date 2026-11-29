@@ -55,6 +55,7 @@ pnpm --filter captions-demo run dev
 | `storybook`       | `pnpm --filter captions-storybook run storybook`       | Runs Storybook locally with Vite (`http://localhost:6006`). |
 | `build-storybook` | `pnpm --filter captions-storybook run build-storybook` | Builds a static Storybook site into `storybook-static`.     |
 | `deploy`          | `pnpm --filter captions-storybook run deploy`          | Builds and deploys Storybook to GitHub Pages.               |
+| `stories:presets` | `pnpm --filter captions-storybook run stories:presets` | Regenerates `Presets.stories.tsx`, one story per preset. Run it after adding a preset (Chromatic's `stories:check` fails otherwise). |
 
 **Example:**
 
