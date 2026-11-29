@@ -38,6 +38,13 @@ const PHRASE = [
 const DIALOGUE = PHRASE.map((caption, i) => ({ ...caption, speaker: i < 6 ? 0 : 1 }));
 const DIALOGUE_SPEAKERS = [{ label: "Maya" }, { label: "Leo" }];
 
+// Presets that pick key words themselves (autoEmphasis) need some to pick:
+// the same timing, with numbers in it.
+const KEY_PHRASE = [
+  "Same", "captions", "in", "2", "places:", "your", "browser", "preview",
+  "and", "final", "export,", "100%", "pixel", "perfect.",
+].map((word, i) => ({ ...PHRASE[i], word }));
+
 const slugify = (name) =>
   name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -63,7 +70,7 @@ for (const name of names) {
   const talk = captionsSettings.animation === "speaker-tags";
   await burnCaptions({
     video: background,
-    captions: talk ? DIALOGUE : PHRASE,
+    captions: talk ? DIALOGUE : captionsSettings.autoEmphasis ? KEY_PHRASE : PHRASE,
     ...(talk ? { speakers: DIALOGUE_SPEAKERS } : {}),
     preset: name,
     output: mp4,
