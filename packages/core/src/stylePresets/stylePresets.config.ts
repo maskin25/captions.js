@@ -61,7 +61,11 @@ export type StylePresetName =
   | "Slam"
   | "Speaker Tags"
   | "Keyword Blowup"
-  | "Blur Focus";
+  | "Blur Focus"
+  | "Emoji Beat"
+  | "Impact Shake"
+  | "Arc Baseline"
+  | "Auto Contrast";
 
 /**
  * Curated set of presets that ship with captions.js out of the box.
@@ -1100,6 +1104,106 @@ export const stylePresets: StylePreset[] = [
       animation: "blur-focus",
       linesPerPage: 2,
       lineSpacing: 2,
+    },
+  },
+  {
+    captionsSettings: {
+      style: {
+        font: {
+          italic: false,
+          fontSize: 22,
+          fontColor: "#FFFFFFFF",
+          underline: false,
+          fontFamily: "Poppins",
+          fontWeight: "black",
+          fontCapitalize: true,
+          fontStrokeColor: "#000000FF",
+          fontStrokeWidth: 40,
+        },
+        name: "Emoji Beat",
+        backgroundColor: "#00000000",
+        verticalCoverImg: "https://captionsjs.dev/presets/emoji-beat.jpg",
+        highlightColor: "#FF4D8DFF",
+      },
+      position: "bottom",
+      animation: "emoji-beat",
+      linesPerPage: 2,
+      lineSpacing: 2,
+    },
+  },
+  {
+    captionsSettings: {
+      style: {
+        font: {
+          italic: false,
+          fontSize: 26,
+          fontColor: "#FFFFFFFF",
+          underline: false,
+          fontFamily: "Anton",
+          fontWeight: "regular",
+          fontCapitalize: true,
+          fontStrokeColor: "#000000FF",
+          fontStrokeWidth: 50,
+        },
+        name: "Impact Shake",
+        backgroundColor: "#00000000",
+        verticalCoverImg: "https://captionsjs.dev/presets/impact-shake.jpg",
+        highlightColor: "#FF3B30FF",
+      },
+      position: "bottom",
+      animation: "impact-shake",
+      linesPerPage: 2,
+      lineSpacing: 2,
+    },
+  },
+  {
+    captionsSettings: {
+      style: {
+        font: {
+          italic: false,
+          fontSize: 20,
+          fontColor: "#FFFFFFFF",
+          underline: false,
+          fontFamily: "Righteous",
+          fontWeight: "regular",
+          fontCapitalize: true,
+          fontStrokeColor: "#000000FF",
+          fontStrokeWidth: 40,
+        },
+        name: "Arc Baseline",
+        backgroundColor: "#00000000",
+        verticalCoverImg: "https://captionsjs.dev/presets/arc-baseline.jpg",
+        highlightColor: "#7CF5FFFF",
+      },
+      position: "bottom",
+      animation: "arc",
+      linesPerPage: 1,
+      lineSpacing: 2,
+    },
+  },
+  {
+    captionsSettings: {
+      style: {
+        font: {
+          italic: false,
+          fontSize: 23,
+          fontColor: "#FFFFFFFF",
+          underline: false,
+          fontFamily: "Montserrat",
+          fontWeight: "bold",
+          fontCapitalize: false,
+          fontStrokeColor: "#00000000",
+          fontStrokeWidth: 0,
+        },
+        name: "Auto Contrast",
+        backgroundColor: "#000000FF",
+        verticalCoverImg: "https://captionsjs.dev/presets/auto-contrast.jpg",
+        highlightColor: "#9BE7FFFF",
+      },
+      position: "bottom",
+      animation: "auto-contrast",
+      linesPerPage: 2,
+      lineSpacing: 3,
     },
   },
 ];

@@ -25,6 +25,18 @@ COPY --from=build /app/packages/core/dist ./packages/core/dist
 COPY --from=build /app/packages/server/dist ./packages/server/dist
 RUN pnpm deploy --filter @captionsjs/server --prod /app/deploy \
  && cp -R packages/server/assets /app/deploy/assets
+# Emoji Beat draws with Noto Color Emoji (25 MB, too big for git): bake it in
+# from Google Fonts so the image works offline.
+RUN cd /app/deploy && node -e " \
+  import('./dist/render/fonts.js').then(async ({ resolveFontFile }) => { \
+    const fs = await import('node:fs'); \
+    const file = await resolveFontFile( \
+      { fontFamily: 'Noto Color Emoji', fontWeight: 'regular', italic: false }, \
+      { cacheDir: '/tmp/fonts' }); \
+    fs.mkdirSync('assets/fonts/Noto_Color_Emoji', { recursive: true }); \
+    fs.copyFileSync(file, 'assets/fonts/Noto_Color_Emoji/NotoColorEmoji-Regular.ttf'); \
+  })" \
+ && rm -rf /tmp/fonts
 
 FROM base AS runner
 RUN apt-get update \

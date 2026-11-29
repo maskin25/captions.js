@@ -1,5 +1,6 @@
 import type Konva from "konva";
 import type { Caption, CaptionsSettings } from "../../entities/captions/captions.types";
+import type { BackdropSampler } from "../backdrop";
 
 /** Where a word is relative to the current time. @public */
 export type WordState = "past" | "active" | "future";
@@ -50,6 +51,15 @@ export interface EffectContext {
   screenProgress: number;
   /** Current time in seconds. */
   time: number;
+  /** When the screen's first word starts and its last word ends, in seconds. */
+  screenStart: number;
+  screenEnd: number;
+  /**
+   * What the footage under the captions looks like, when the renderer has
+   * video frames (`renderFrame`'s `backdrop`). Effects that list
+   * `"backdrop"` in `needs` use it.
+   */
+  backdrop?: BackdropSampler;
   /** Frame scale: font size in px divided by the preset's font size. */
   scale: number;
 }
@@ -74,7 +84,23 @@ export interface Effect {
    * becomes `style.highlightColor`.
    */
   accent?(settings: CaptionsSettings, color: string): CaptionsSettings;
+  /**
+   * Font families the effect draws with besides the preset's, such as an
+   * emoji font. The browser overlay and the server load them with the
+   * preset's font.
+   */
+  fonts?(options: Record<string, unknown>): string[];
+  /**
+   * Inputs the effect reads beyond the words: `"loudness"` (each word's
+   * `Caption.loudness`, which the server measures from the audio) and
+   * `"backdrop"` (video frames under the captions, see `EffectContext.backdrop`).
+   * Without them the effect still draws, with its defaults.
+   */
+  needs?: readonly EffectInput[];
 }
+
+/** An input an effect can ask for in `Effect.needs`. @public */
+export type EffectInput = "loudness" | "backdrop";
 
 /**
  * Konva name for nodes an effect adds only for looks (glow or depth copies of

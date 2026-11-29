@@ -4,7 +4,15 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import Konva from "konva";
 import "../dist/render/skia.js"; // Konva on skia-canvas, CPU only (as in the CLI)
-import { getPreset, keywordEmphasis, registerEffect, renderFrame } from "captions.js";
+import {
+  createBackdropSampler,
+  emojiFor,
+  getPreset,
+  keywordEmphasis,
+  measureLoudness,
+  registerEffect,
+  renderFrame,
+} from "captions.js";
 
 const size = [540, 960];
 const stage = new Konva.Stage({ width: size[0], height: size[1] });
@@ -311,4 +319,85 @@ const classic = getPreset("Classic").captionsSettings;
   renderSaid(blurPreset, 2.6);
   assert.ok(!byWord("$10,000").isCached() && byWord("$10,000").opacity() === 1, "the word does not sharpen");
   console.log("ok   Keyword Blowup and Blur Focus behave as described");
+}
+
+// Emoji Beat, Impact Shake, Arc Baseline, Auto Contrast
+{
+  const said = ["Stop", "this", "insane", "money", "trick"].map((word, i) => ({ word, startTime: i, endTime: i + 0.9 }));
+  const draw = (settings, time, captionsIn = said, backdrop) => {
+    layer.destroyChildren();
+    renderFrame({ settings, captions: captionsIn, time, size, layer, scale: size[1] / 480, backdrop });
+    layer.draw();
+  };
+  const words = () => layer.find("Text").filter((t) => !t.hasName("decoration"));
+  const byWord = (w) => words().find((t) => t.text().trim().toLowerCase() === w);
+  const emojiNodes = () => layer.find("Text").filter((t) => t.hasName("decoration"));
+
+  // emoji from the built-in words, plurals and punctuation ignored
+  assert.equal(emojiFor("Money!"), "💰");
+  assert.equal(emojiFor("minutes,"), "⏱️");
+  assert.equal(emojiFor("the"), undefined);
+  assert.equal(emojiFor("pizza", { pizza: "🍕" }), "🍕");
+
+  // an emoji appears over a word once it is spoken, and stays for the screen
+  const emojiPreset = { ...getPreset("Emoji Beat").captionsSettings, linesPerPage: 2 };
+  draw(emojiPreset, 0.5);
+  assert.deepEqual(emojiNodes().map((t) => t.text()), ["✋"], "an emoji before its word");
+  draw(emojiPreset, 2.5);
+  assert.deepEqual(emojiNodes().map((t) => t.text()), ["✋", "🤯"]);
+  assert.ok(emojiNodes().every((t) => t.fontFamily() === "Noto Color Emoji"));
+  // data emoji win; with emojiAuto 0 only data emoji show
+  draw({ ...emojiPreset, animationOptions: { emojiAuto: 0 } }, 2.5, said.map((c) => ({ ...c, emoji: c.word === "this" ? "👉" : undefined })));
+  assert.deepEqual(emojiNodes().map((t) => t.text()), ["👉"]);
+
+  // loudness: louder words get higher values, 0–1
+  const rate = 1000;
+  const samples = new Float32Array(rate * 5);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.sin(i) * (i < rate * 2 ? 0.05 : 0.8);
+  const loud = measureLoudness(samples, rate, said);
+  assert.ok(loud[0].loudness < 0.2 && loud[3].loudness > 0.9, `loudness ${loud.map((c) => c.loudness)}`);
+  assert.equal(measureLoudness(samples, rate, [{ ...said[0], loudness: 0.5 }])[0].loudness, 0.5, "keeps given loudness");
+
+  // Impact Shake: the spoken word moves more when it was said louder
+  const shake = getPreset("Impact Shake").captionsSettings;
+  const offset = (loudness) => {
+    draw(shake, 2.03, said.map((c) => ({ ...c, loudness })));
+    const word = byWord("insane");
+    draw({ ...shake, animation: "none" }, 2.03, said);
+    const still = byWord("insane");
+    return Math.hypot(word.x() - word.offsetX() - still.x(), word.y() - word.offsetY() - still.y()) + Math.abs(word.rotation());
+  };
+  assert.ok(offset(1) > offset(0.2) * 3, "loud words do not shake harder");
+  draw(shake, 2.03, said.map((c) => ({ ...c, loudness: 1 })));
+  assert.ok(
+    words().filter((t) => t.text().trim().toLowerCase() !== "insane").every((t) => t.rotation() === 0),
+    "a word that is not spoken shakes",
+  );
+
+  // Arc Baseline: words turn along the curve, both ends the same way down
+  const arcPreset = { ...getPreset("Arc Baseline").captionsSettings, linesPerPage: 1 };
+  draw(arcPreset, 0.5, said.slice(0, 2));
+  const [first, last] = ["stop", "this"].map(byWord);
+  assert.ok(first.rotation() < -3 && last.rotation() > 3, "words do not follow the arc");
+  draw({ ...arcPreset, animationOptions: { arcDirection: -1 } }, 0.5, said.slice(0, 2));
+  assert.ok(byWord("stop").rotation() > 3, "arcDirection -1 does not bend the other way");
+
+  // Auto Contrast: the plate follows the footage under the captions
+  const contrast = getPreset("Auto Contrast").captionsSettings;
+  const flat = (luma) => createBackdropSampler([{ time: 0, width: 4, height: 4, data: new Uint8Array(16).fill(luma) }]);
+  const plate = () => layer.find("Rect").filter((r) => r.hasName("decoration")).map((r) => r.opacity());
+  draw(contrast, 0.5, said, flat(10));
+  assert.equal(plate().length, 0, "a plate over dark, flat footage");
+  draw(contrast, 0.5, said, flat(240));
+  assert.ok(plate().length > 0 && plate()[0] > 0.6, "no strong plate over bright footage");
+  draw(contrast, 0.5, said);
+  assert.ok(Math.abs(plate()[0] - 0.5 * 0.78) < 0.01, "default plate without a backdrop");
+  // a sampler averages frames over a time range, and falls back to the nearest
+  const sampler = createBackdropSampler([
+    { time: 0, width: 2, height: 1, data: new Uint8Array([0, 0]) },
+    { time: 1, width: 2, height: 1, data: new Uint8Array([255, 255]) },
+  ]);
+  assert.ok(Math.abs(sampler({ x: 0, y: 0, width: 1, height: 1 }, 0, 1).luma - 0.5) < 1e-9);
+  assert.equal(sampler({ x: 0, y: 0, width: 1, height: 1 }, 5, 6).luma, 1);
+  console.log("ok   Emoji Beat, Impact Shake, Arc Baseline and Auto Contrast behave as described");
 }

@@ -125,3 +125,32 @@ export const runFfmpeg = (args: string[]) => {
 
   return { done, write, end };
 };
+
+/**
+ * Runs ffmpeg with `args` and returns everything it writes to stdout (use
+ * `pipe:1` as the output). Rejects like {@link runFfmpeg}.
+ */
+export const readFfmpeg = (args: string[]): Promise<Buffer> =>
+  new Promise((resolve, reject) => {
+    const child = spawn(ffmpegBin(), ["-hide_banner", "-loglevel", "error", ...args], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    const chunks: Buffer[] = [];
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      stderr = (stderr + chunk).slice(-16_000);
+    });
+    child.on("error", (err) => reject(new FfmpegError(`Failed to start ffmpeg: ${err.message}`, "")));
+    child.on("close", (code, signal) => {
+      if (code === 0) resolve(Buffer.concat(chunks));
+      else
+        reject(
+          new FfmpegError(
+            `ffmpeg exited with ${signal ?? `code ${code}`}${stderr ? `: ${stderr.trim().split("\n").pop()}` : ""}`,
+            stderr,
+          ),
+        );
+    });
+  });

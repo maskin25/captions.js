@@ -1,6 +1,12 @@
 import { frameScale } from "../canvas-captions/reference";
 import Konva from "konva";
 import { renderFrame } from "../canvas-captions";
+import { effectFonts, effectNeeds } from "../canvas-captions/effects";
+import {
+  createBackdropSampler,
+  type BackdropFrame,
+  type BackdropSampler,
+} from "../canvas-captions/backdrop";
 import { loadGoogleFont2 } from "../fonts/googleFonts.helpers";
 import { googleFontsList } from "../fonts/googleFonts.config";
 import type { Caption } from "../entities/captions/captions.types";
@@ -53,6 +59,12 @@ export class Captions {
   private dirty = true;
   private lastRenderedTime = Number.NaN;
   private renderCount = 0;
+  /** Thumbnails of frames seen so far, for styles that adapt to the footage. */
+  private backdropFrames: BackdropFrame[] = [];
+  private backdropSampler: BackdropSampler = createBackdropSampler(this.backdropFrames);
+  private backdropCanvas: HTMLCanvasElement | null = null;
+  /** False once the video turned out unreadable (cross-origin without CORS). */
+  private backdropReadable = true;
 
   private readonly handleResize = () => {
     this.syncStageDimensions();
@@ -274,7 +286,56 @@ export class Captions {
     const fontFamily = this.presetState.captionsSettings.style.font
       .fontFamily as (typeof googleFontsList)[number];
 
-    await loadGoogleFont2(fontFamily);
+    await Promise.all([
+      loadGoogleFont2(fontFamily),
+      ...effectFonts(this.presetState.captionsSettings).map((family) =>
+        loadGoogleFont2(family),
+      ),
+    ]);
+  }
+
+  /**
+   * Keeps a small grayscale copy of the video frame at `time` for styles that
+   * adapt to the footage. Skips silently when the video can't be read.
+   */
+  private sampleBackdrop(time: number) {
+    if (!this.backdropReadable || !effectNeeds(this.presetState.captionsSettings, "backdrop")) {
+      return undefined;
+    }
+    const frames = this.backdropFrames;
+    const last = frames[frames.length - 1];
+    // a seek backwards: the history no longer matches the timeline
+    if (last && time < last.time - 0.25) frames.length = 0;
+    if (!last || Math.abs(time - last.time) >= 0.1 || !frames.length) {
+      try {
+        const width = 64;
+        const height = Math.max(
+          1,
+          Math.round((width * (this.videoHeight || 1)) / (this.videoWidth || 1)),
+        );
+        const canvas = (this.backdropCanvas ??= document.createElement("canvas"));
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context || this.video.readyState < 2) return this.backdropSampler;
+        context.drawImage(this.video, 0, 0, width, height);
+        const rgba = context.getImageData(0, 0, width, height).data;
+        const data = new Uint8Array(width * height);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = Math.round(
+            0.2126 * rgba[i * 4] + 0.7152 * rgba[i * 4 + 1] + 0.0722 * rgba[i * 4 + 2],
+          );
+        }
+        frames.push({ time, width, height, data });
+        // keep about a minute of history
+        while (frames.length > 600) frames.shift();
+      } catch {
+        // cross-origin video without CORS: the canvas is tainted
+        this.backdropReadable = false;
+        return undefined;
+      }
+    }
+    return this.backdropSampler;
   }
 
   /**
@@ -316,6 +377,7 @@ export class Captions {
       layer: this.layer,
       scale: toCoef,
       debug: this.debug,
+      backdrop: this.sampleBackdrop(currentTime),
     });
   }
 

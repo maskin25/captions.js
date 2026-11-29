@@ -38,6 +38,23 @@ Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
   **Blur Focus** (`blur-focus`): each word arrives out of focus as it is
   spoken and sharpens (`blurTime`, `blurRadius`); the blur is Konva's Blur
   filter, the same in the browser and on the server.
+- **Added:** the last four presets. **Emoji Beat** (`emoji-beat`): an emoji
+  pops above a word as it is spoken, from `Caption.emoji` or the built-in
+  `EMOJI_KEYWORDS` (`emojiFor(word)`), drawn with Noto Color Emoji in the same
+  canvas. **Impact Shake** (`impact-shake`): the spoken word punches in and
+  shakes, harder the louder it was said (`Caption.loudness`, filled by
+  `measureLoudness(samples, sampleRate, captions)`). **Arc Baseline** (`arc`):
+  lines set on a curve (`arcAngle`, `arcDirection`). **Auto Contrast**
+  (`auto-contrast`): plate and outline as strong as the footage under the
+  captions needs, averaged per screen so it does not flicker.
+- **Added:** `Caption.emoji` and `Caption.loudness`; `renderFrame`'s
+  `backdrop` option with `createBackdropSampler(frames)` and the
+  `BackdropFrame`/`BackdropSampler` types; `screenStart`, `screenEnd` and
+  `backdrop` in the effect context; `Effect.fonts(options)` for fonts an
+  effect draws with and `Effect.needs` (`"loudness"`, `"backdrop"`), read
+  with `effectFonts(settings)` and `effectNeeds(settings, input)`. The
+  browser overlay loads effect fonts and samples the video it is drawn over
+  when the effect needs a backdrop.
 - **Added:** `autoEmphasis` in the settings: emphasis for words whose data has
   none, from numbers, amounts and `KEYWORDS` (or your own list).
   `keywordEmphasis(word, keywords?)` is exported. `emphasisMaxScale` sets how
@@ -164,6 +181,11 @@ Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
   gradient); effects can define `accent(settings, color)` for their own.
 
 ### @captionsjs/server
+- **Added:** styles that need more than the words get it: the server loads
+  an effect's extra fonts (Noto Color Emoji for Emoji Beat, downloaded on
+  first use and baked into the Docker image), measures each word's loudness
+  from the audio for Impact Shake, and samples the video under the captions
+  for Auto Contrast.
 - **Breaking:** the Docker image runs the CLI: with no arguments it prints help
   instead of starting the HTTP service, and it no longer exposes a port. Start
   the service with `serve` (`docker run -p 4000:4000 … serve`).

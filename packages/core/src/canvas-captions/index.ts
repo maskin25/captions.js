@@ -6,6 +6,7 @@ import { RenderFrameFn } from "./types";
 import { Caption, CaptionsSettings } from "../entities/captions/captions.types";
 import { LayoutSettings } from "../entities/layout/layout.types";
 import { boxWordMetrics, getEffect, type EffectWord } from "./effects";
+import type { BackdropSampler } from "./backdrop";
 import {
   alignLinesInGroup,
   detectAlphabetKind,
@@ -296,6 +297,12 @@ export interface RenderFrameOptions {
   scale?: number;
   /** Draw screen and line bounding boxes. */
   debug?: boolean;
+  /**
+   * What the video under the captions looks like, for styles that adapt to
+   * it (Auto Contrast): see `createBackdropSampler`. The server passes one
+   * built from the video; without it those styles use their defaults.
+   */
+  backdrop?: BackdropSampler;
 }
 
 /**
@@ -331,6 +338,7 @@ export function renderFrame(...args: unknown[]): void {
       options.layer,
       options.scale ?? frameScale(options.size[1]),
       options.debug,
+      options.backdrop,
     );
     return;
   }
@@ -347,6 +355,7 @@ const drawFrame = (
   layer: Konva.Layer,
   toCoef: number,
   debug?: boolean,
+  backdrop?: BackdropSampler,
 ) => {
   const [width, height] = targetSize;
   const targetFontSize = captionsSettings.style.font.fontSize * (toCoef ?? 1);
@@ -623,6 +632,9 @@ const drawFrame = (
       screenProgress: progress,
       time: currentTime,
       scale: toCoef ?? 1,
+      screenStart: currentChunk[0].startTime,
+      screenEnd: currentChunk[currentChunk.length - 1].endTime,
+      backdrop,
     });
 
     if (showDebugBoundingBoxes) {

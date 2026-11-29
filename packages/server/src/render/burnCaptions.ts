@@ -1,9 +1,15 @@
 import {
+  createBackdropSampler,
+  effectFonts,
+  effectNeeds,
+  measureLoudness,
   getPreset,
   frameScale,
   renderFrame,
   resolveSafeArea,
   type AnnotationIssue,
+  type BackdropFrame,
+  type BackdropSampler,
   type Caption,
   type CaptionAnnotations,
   type CaptionsSettings,
@@ -17,7 +23,7 @@ import path from "node:path";
 import { download } from "../utils/download.js";
 import { annotateCaptions, loadAnnotations, loadTranscript } from "./loadCaptions.js";
 import { resolveFontFile, type ResolveFontOptions } from "./fonts.js";
-import { probeVideo, runFfmpeg } from "./ffmpeg.js";
+import { probeVideo, readFfmpeg, runFfmpeg } from "./ffmpeg.js";
 
 export { probeVideo };
 
@@ -142,6 +148,12 @@ export const burnCaptions = async (
     path.join(path.dirname(video), `${path.parse(video).name}.captions.mp4`);
 
   await registerPresetFont(captionsSettings, params.fonts);
+  if (effectNeeds(captionsSettings, "loudness") && captions.some((c) => c.loudness === undefined)) {
+    captions = await addLoudness(video, captions);
+  }
+  const backdrop = effectNeeds(captionsSettings, "backdrop")
+    ? await sampleBackdrop(video, probe)
+    : undefined;
 
   const frames = await addCanvasCaptionsToVideo({
     sourceVideo: video,
@@ -155,6 +167,7 @@ export const burnCaptions = async (
     x264Preset: params.x264Preset ?? "veryfast",
     crf: params.crf ?? 20,
     onProgress: params.onProgress,
+    backdrop,
   });
 
   return {
@@ -177,10 +190,65 @@ const registerPresetFont = async (
   options?: ResolveFontOptions,
 ) => {
   const { fontFamily, fontWeight, italic } = captionsSettings.style.font;
-  const file = await resolveFontFile({ fontFamily, fontWeight, italic }, options);
-  if (registeredFonts.has(file)) return;
-  FontLibrary.use(fontFamily, [file]);
-  registeredFonts.add(file);
+  const faces = [
+    { fontFamily, fontWeight, italic },
+    // fonts the effect draws with, such as Emoji Beat's emoji font
+    ...effectFonts(captionsSettings).map((family) => ({
+      fontFamily: family,
+      fontWeight: "regular" as const,
+      italic: false,
+    })),
+  ];
+  for (const face of faces) {
+    const file = await resolveFontFile(face, options);
+    if (registeredFonts.has(file)) continue;
+    FontLibrary.use(face.fontFamily, [file]);
+    registeredFonts.add(file);
+  }
+};
+
+const LOUDNESS_RATE = 16_000;
+
+/** Fills `Caption.loudness` from the video's audio; unchanged when it has none. */
+const addLoudness = async (video: string, captions: Caption[]) => {
+  let pcm: Buffer;
+  try {
+    pcm = await readFfmpeg([
+      "-i", video, "-vn", "-ac", "1", "-ar", String(LOUDNESS_RATE), "-f", "f32le", "pipe:1",
+    ]);
+  } catch {
+    return captions; // no audio stream: the effect uses its default
+  }
+  if (!pcm.length) return captions;
+  const samples = new Float32Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 4));
+  return measureLoudness(samples, LOUDNESS_RATE, captions);
+};
+
+const BACKDROP_WIDTH = 64;
+const BACKDROP_FPS = 5;
+
+/** Small grayscale frames of the video, for styles that adapt to the footage. */
+const sampleBackdrop = async (
+  video: string,
+  probe: { width: number; height: number },
+): Promise<BackdropSampler> => {
+  const height = Math.max(2, Math.round((BACKDROP_WIDTH * probe.height) / probe.width / 2) * 2);
+  const raw = await readFfmpeg([
+    "-i", video, "-an",
+    "-vf", `fps=${BACKDROP_FPS},scale=${BACKDROP_WIDTH}:${height}:flags=area,format=gray`,
+    "-f", "rawvideo", "pipe:1",
+  ]);
+  const size = BACKDROP_WIDTH * height;
+  const frames: BackdropFrame[] = [];
+  for (let i = 0; (i + 1) * size <= raw.length; i++) {
+    frames.push({
+      time: i / BACKDROP_FPS,
+      width: BACKDROP_WIDTH,
+      height,
+      data: new Uint8Array(raw.buffer, raw.byteOffset + i * size, size),
+    });
+  }
+  return createBackdropSampler(frames);
 };
 
 const addCanvasCaptionsToVideo = async (opts: {
@@ -195,6 +263,7 @@ const addCanvasCaptionsToVideo = async (opts: {
   x264Preset: string;
   crf: number;
   onProgress?: BurnCaptionsParams["onProgress"];
+  backdrop?: BackdropSampler;
 }): Promise<number> => {
   const [width, height] = opts.size;
 
@@ -228,6 +297,7 @@ const addCanvasCaptionsToVideo = async (opts: {
           size: opts.size,
           layer,
           scale: opts.scale,
+          backdrop: opts.backdrop,
         });
         layer.draw();
 
