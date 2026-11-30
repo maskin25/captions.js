@@ -11,7 +11,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "deploy": "storybook build && npx gh-pages -d storybook-static",
-    "chromatic": "chromatic"
+    "chromatic": "chromatic",
+    "stories:presets": "node scripts/generate-preset-stories.mjs",
+    "stories:check": "node scripts/generate-preset-stories.mjs --check"
   },
   "dependencies": {
     "konva": "^10.0.8",
