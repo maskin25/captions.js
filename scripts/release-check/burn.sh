@@ -17,7 +17,7 @@ version="$(npx --yes captions.js@next --version)"
 [ -n "$version" ] || { echo "npx captions.js --version printed nothing"; exit 1; }
 echo "server $version"
 for preset in "Karaoke" "Emoji Beat" "Impact Shake" "Auto Contrast"; do
-  out="out-${preset// /-}.mp4"
+  out="out ${preset}.mp4"   # spaces in arguments must survive every OS
   npx --yes captions.js@next burn clip.mp4 words.json -p "$preset" -o "$out"
   duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$out")"
   echo "$preset: $out, ${duration}s"

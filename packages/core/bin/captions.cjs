@@ -6,6 +6,7 @@
 "use strict";
 
 const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
 const path = require("node:path");
 
 const SERVER_PKG = "@captionsjs/server";
@@ -26,15 +27,34 @@ const findLocalServer = () => {
   return null;
 };
 
-const local = findLocalServer();
-const result = local
-  ? spawnSync(process.execPath, [local, ...args], { stdio: "inherit" })
-  : spawnSync(
-      process.platform === "win32" ? "npx.cmd" : "npx",
-      ["--yes", "--package", `${SERVER_PKG}@${SERVER_RANGE}`, "--", "captionsjs", ...args],
-      { stdio: "inherit", shell: process.platform === "win32" },
-    );
+// npm's own npx script, run with this Node: no shell in between, so arguments
+// with spaces (`-p "Emoji Beat"`) arrive intact on every OS. Through a shell,
+// Windows' cmd split them.
+const findNpxCli = () => {
+  const dirs = [];
+  if (process.env.npm_execpath) dirs.push(path.dirname(process.env.npm_execpath));
+  const nodeDir = path.dirname(process.execPath);
+  dirs.push(path.join(nodeDir, "node_modules", "npm", "bin")); // Windows layout
+  dirs.push(path.join(nodeDir, "..", "lib", "node_modules", "npm", "bin")); // Unix layout
+  return dirs.map((dir) => path.join(dir, "npx-cli.js")).find((file) => fs.existsSync(file)) || null;
+};
 
+// last resort on Windows: cmd with every argument quoted
+const quoteForCmd = (arg) => `"${String(arg).replace(/"/g, '""')}"`;
+
+const run = () => {
+  const local = findLocalServer();
+  if (local) return spawnSync(process.execPath, [local, ...args], { stdio: "inherit" });
+  const npxArgs = ["--yes", "--package", `${SERVER_PKG}@${SERVER_RANGE}`, "--", "captionsjs", ...args];
+  const npxCli = findNpxCli();
+  if (npxCli) return spawnSync(process.execPath, [npxCli, ...npxArgs], { stdio: "inherit" });
+  if (process.platform === "win32") {
+    return spawnSync(["npx.cmd", ...npxArgs].map(quoteForCmd).join(" "), { stdio: "inherit", shell: true });
+  }
+  return spawnSync("npx", npxArgs, { stdio: "inherit" });
+};
+
+const result = run();
 if (result.error) {
   console.error(`captions.js: failed to start ${SERVER_PKG}: ${result.error.message}`);
   process.exit(1);
