@@ -1,0 +1,96 @@
+# Installs the packages the way users will, before they reach npm: packs them,
+# publishes the tarballs to a throwaway local registry with the `next` tag,
+# then runs `npx captions.js@next burn` from an empty folder on every OS and
+# Node version, and builds fresh Vite and Next.js apps with npm, pnpm and bun.
+# Runs on release branches and on demand; see RELEASING.md.
+name: Release check
+
+on:
+  push:
+    branches: ["release/**"]
+  workflow_dispatch:
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: |
+          pnpm --filter captions.js build
+          pnpm --filter @captionsjs/server build
+          pnpm --filter @captionsjs/react build
+      - name: Pack (pnpm rewrites workspace:^ as on publish)
+        run: |
+          cp README.md packages/core/README.md
+          mkdir tarballs
+          for p in core server react; do (cd packages/$p && pnpm pack --pack-destination ../../tarballs); done
+          ls -l tarballs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs
+
+  burn:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs
+      - run: scripts/release-check/registry.sh tarballs
+      - name: npx captions.js@next burn, from an empty folder
+        env:
+          NPM_CONFIG_REGISTRY: http://127.0.0.1:4873/
+        run: scripts/release-check/burn.sh
+
+  app:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [vite, next]
+        pm: [npm, pnpm, bun]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarballs
+          path: tarballs
+      - run: scripts/release-check/registry.sh tarballs
+      - name: Fresh ${{ matrix.app }} app with ${{ matrix.pm }}
+        env:
+          NPM_CONFIG_REGISTRY: http://127.0.0.1:4873/
+          BUN_CONFIG_REGISTRY: http://127.0.0.1:4873/
+          NEXT_TELEMETRY_DISABLED: 1
+        run: scripts/release-check/app.sh ${{ matrix.app }} ${{ matrix.pm }}

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased (2.0)
+## Unreleased
+
+## captions.js 2.0.0-rc.1 · @captionsjs/server 0.2.0-rc.1 · @captionsjs/react 0.1.0-rc.1 — 2026-11-30
+
+Release candidate, published with the `next` tag.
 
 Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
 
@@ -158,7 +162,7 @@ Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
   match). The reference height is exported as `REFERENCE_HEIGHT` (480), with
   `frameScale(height)`.
 
-### @captionsjs/react 0.1.0 (new)
+### @captionsjs/react (new)
 - `<Captions video={ref} captions={words} preset="Karaoke" />` and
   `useCaptions(video, options)`: the captions.js overlay as a React component
   and hook. Presets by name or object; changes to `preset` and `captions`

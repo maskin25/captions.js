@@ -9,7 +9,7 @@ const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
 const SERVER_PKG = "@captionsjs/server";
-const SERVER_RANGE = "^0.1.0";
+const SERVER_RANGE = "^0.2.0-rc.1";
 const args = process.argv.slice(2);
 
 const findLocalServer = () => {

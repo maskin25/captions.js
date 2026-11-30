@@ -1,0 +1,19 @@
+# A throwaway registry for the release check: our packages come only from the
+# tarballs published into it, everything else is proxied from npmjs.
+storage: ./storage
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 60s
+packages:
+  "captions.js":
+    access: $all
+    publish: $all
+  "@captionsjs/*":
+    access: $all
+    publish: $all
+  "**":
+    access: $all
+    proxy: npmjs
+log: { type: stdout, format: pretty, level: warn }
+listen: 127.0.0.1:4873

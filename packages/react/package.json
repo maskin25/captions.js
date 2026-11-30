@@ -1,6 +1,6 @@
 {
   "name": "@captionsjs/react",
-  "version": "0.1.0",
+  "version": "0.1.0-rc.1",
   "private": false,
   "license": "MIT",
   "homepage": "https://captionsjs.dev",
@@ -12,7 +12,7 @@
   "description": "React component and hook for captions.js: animated word-level captions over a <video>.",
   "keywords": ["captions", "subtitles", "react", "video", "animated-captions", "word-level", "captions.js"],
   "type": "module",
-  "files": ["dist", "README.md"],
+  "files": ["dist", "README.md", "LICENSE"],
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -52,5 +52,8 @@
     "react-dom": "^19.1.1",
     "tsup": "^8.0.0",
     "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

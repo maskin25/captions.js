@@ -51,6 +51,10 @@ npm install captions.js konva
 pnpm add captions.js konva
 ```
 
+> **2.0 is in release candidate.** Until it is final, install it from the `next`
+> tag: `npm install captions.js@next konva` (likewise `@captionsjs/react@next`
+> and `@captionsjs/server@next`). Everything marked "2.0" below needs it.
+
 Konva is a peer dependency, so your app keeps a single copy.
 
 ## Browser: overlay on a `<video>`
@@ -186,7 +190,7 @@ const captions = trackToCaptions(track);
 ```
 
 > The formats beyond Deepgram, Whisper and plain arrays, `CaptionTrack` and
-> `validate()` arrive in 2.0; `npm` 1.10 does not have them yet.
+> `validate()` arrive in 2.0 (`captions.js@next`); 1.10 does not have them.
 
 ## Speakers
 
@@ -375,7 +379,8 @@ the words back from a layer can skip them. Size everything from the word's own
 
 ## Status
 
-Captions.js is under active development and the API may still move before 2.0.
+Captions.js is under active development. 2.0 is in release candidate: its API is
+settled unless the release candidate turns up a problem.
 Issues and PRs are welcome — see [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 ## License
