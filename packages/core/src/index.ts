@@ -56,13 +56,26 @@ export {
   getEffect,
   numberOption,
   registerEffect,
+  effectFonts,
+  effectNeeds,
+  EMOJI_FONT,
   type Effect,
   type EffectContext,
+  type EffectInput,
   type EffectWord,
   type WordState,
 } from "./canvas-captions/effects";
 export { getHighlightColor } from "./canvas-captions/utils";
 export { KEYWORDS, keywordEmphasis } from "./canvas-captions/keywords";
+export { EMOJI_KEYWORDS, emojiFor } from "./canvas-captions/emoji";
+export { measureLoudness } from "./canvas-captions/loudness";
+export {
+  createBackdropSampler,
+  type BackdropFrame,
+  type BackdropRect,
+  type BackdropSampler,
+  type BackdropStats,
+} from "./canvas-captions/backdrop";
 
 export {
   toCaptions,

@@ -45,6 +45,21 @@ const KEY_PHRASE = [
   "and", "final", "export,", "100%", "pixel", "perfect.",
 ].map((word, i) => ({ ...PHRASE[i], word }));
 
+// Emoji Beat: emoji on a few words (data emoji, as an LLM or editor would add).
+const EMOJI = { 1: "🎬", 5: "👀", 10: "🚀", 13: "💯" };
+const EMOJI_PHRASE = PHRASE.map((caption, i) => (EMOJI[i] ? { ...caption, emoji: EMOJI[i] } : caption));
+
+// Impact Shake: no voice in the background, so the loudness is in the data.
+const LOUD = { 1: 1, 4: 0.8, 10: 1, 13: 1 };
+const LOUD_PHRASE = PHRASE.map((caption, i) => ({ ...caption, loudness: LOUD[i] ?? 0.35 }));
+
+const phraseFor = (captionsSettings) => {
+  if (captionsSettings.animation === "speaker-tags") return DIALOGUE;
+  if (captionsSettings.animation === "emoji-beat") return EMOJI_PHRASE;
+  if (captionsSettings.animation === "impact-shake") return LOUD_PHRASE;
+  return captionsSettings.autoEmphasis ? KEY_PHRASE : PHRASE;
+};
+
 const slugify = (name) =>
   name.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -60,6 +75,17 @@ ff([
   "-i", `gradients=s=${W}x${H}:d=${DURATION}:r=30:c0=0x1d2433:c1=0x3a3550:c2=0x24343a:n=3:speed=0.008`,
   "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", background,
 ]);
+// Auto Contrast reacts to the footage: dark for the first screen, bright and
+// busier for the second, so the preview shows the plate appear.
+const brightBackground = path.join(tmp, "bg-bright.mp4");
+ff([
+  "-f", "lavfi",
+  "-i", `gradients=s=${W}x${H}:d=2.25:r=30:c0=0x1d2433:c1=0x3a3550:c2=0x24343a:n=3:speed=0.008`,
+  "-f", "lavfi",
+  "-i", `gradients=s=${W}x${H}:d=${DURATION - 2.25}:r=30:c0=0xf4efe4:c1=0xb9c7d6:c2=0xfff6d8:c3=0x8fa3b8:n=4:speed=0.02`,
+  "-filter_complex", "[0][1]concat=n=2:v=1[v]", "-map", "[v]",
+  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", brightBackground,
+]);
 
 const manifest = [];
 for (const name of names) {
@@ -68,9 +94,10 @@ for (const name of names) {
   const started = Date.now();
   const { captionsSettings } = getPreset(name);
   const talk = captionsSettings.animation === "speaker-tags";
+  const adaptive = captionsSettings.animation === "auto-contrast";
   await burnCaptions({
-    video: background,
-    captions: talk ? DIALOGUE : captionsSettings.autoEmphasis ? KEY_PHRASE : PHRASE,
+    video: adaptive ? brightBackground : background,
+    captions: phraseFor(captionsSettings),
     ...(talk ? { speakers: DIALOGUE_SPEAKERS } : {}),
     preset: name,
     output: mp4,
@@ -78,7 +105,10 @@ for (const name of names) {
   });
   ff(["-i", mp4, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "38", "-row-mt", "1", "-an",
       path.join(outDir, `${slug}.webm`)]);
-  ff(["-ss", String(POSTER_AT), "-i", mp4, "-frames:v", "1", "-q:v", "3", path.join(outDir, `${slug}.jpg`)]);
+  // Auto Contrast's poster is on the bright screen, where the plate shows;
+  // Emoji Beat's just after "preview" brings its emoji
+  const posterAt = adaptive ? 3.4 : captionsSettings.animation === "emoji-beat" ? 1.9 : POSTER_AT;
+  ff(["-ss", String(posterAt), "-i", mp4, "-frames:v", "1", "-q:v", "3", path.join(outDir, `${slug}.jpg`)]);
 
   manifest.push({
     name,

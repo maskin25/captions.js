@@ -142,7 +142,11 @@ export type BuiltInAnimation =
   | "slam"
   | "speaker-tags"
   | "keyword-blowup"
-  | "blur-focus";
+  | "blur-focus"
+  | "emoji-beat"
+  | "impact-shake"
+  | "arc"
+  | "auto-contrast";
 
 /**
  * Single timed word/segment that will be highlighted as audio plays.
@@ -165,4 +169,16 @@ export interface Caption {
    * from an annotations file (`applyAnnotations`).
    */
   emphasis?: number;
+  /**
+   * Emoji drawn with the word by styles that show emoji (Emoji Beat), e.g.
+   * "🔥". Set it in the data or from an annotations file; Emoji Beat can also
+   * pick one from the word (see `emojiFor`).
+   */
+  emoji?: string;
+  /**
+   * How loud the word was spoken, 0–1, relative to the rest of the clip.
+   * Impact Shake shakes louder words harder. `measureLoudness` fills it from
+   * the audio; the server does that on its own when the style needs it.
+   */
+  loudness?: number;
 }

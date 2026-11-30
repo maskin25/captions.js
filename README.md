@@ -32,7 +32,7 @@ and every existing option makes you choose one side.
 | Server-side burn-in               | ✅ Node + FFmpeg | —                   | ✅                     | ✅           | ✅                |
 | Headless Chrome in production     | not needed      | n/a                  | **required**           | not needed   | not needed        |
 | Word-level highlighting           | ✅              | timing data only     | build it yourself      | karaoke tags only | ❌           |
-| Modern kinetic typography         | ✅ 40 presets   | —                    | build it yourself      | ❌           | ❌                |
+| Modern kinetic typography         | ✅ 44 presets   | —                    | build it yourself      | ❌           | ❌                |
 | Preview and export share one code path | ✅         | n/a                  | ✅ (via Chrome)        | n/a          | n/a               |
 
 `@remotion/captions` converts transcription formats — it does not render anything.
@@ -342,19 +342,28 @@ the words back from a layer can skip them. Size everything from the word's own
 
 ## What's in the box
 
-- **40 style presets** — Karaoke, Focus Box, Banger, Neon Pulse, Cinema, Old Money and more,
+- **44 style presets** — Karaoke, Focus Box, Banger, Neon Pulse, Cinema, Old Money and more,
   plus Spring Pop, Highlight Sweep, Neon Bloom, Hard Extrude, Karaoke Fill,
   Gradient Wave, Pill, Chroma Glitch, Typewriter, Sticker Tape, Slam, Speaker Tags,
-  Keyword Blowup and Blur Focus, new in 2.0;
+  Keyword Blowup, Blur Focus, Emoji Beat, Impact Shake, Arc Baseline and
+  Auto Contrast, new in 2.0;
   each a plain object you can clone and edit. `getPreset("Karaoke")` fetches one by name.
   **[See them all animated →](https://captionsjs.dev/styles)**
-- **24 animations** — `bounce`, `pop`, `scale`, `box`, `box-word`, `underline`,
+- **28 animations** — `bounce`, `pop`, `scale`, `box`, `box-word`, `underline`,
   `slide-left`, `slide-up`, `slide-down`, `none`, and in 2.0 `spring`, `highlight-sweep`,
   `neon`, `extrude`, `karaoke-fill`, `gradient-wave`, `pill`, `chroma-glitch`,
   `typewriter`, `sticker-tape`, `slam`, `speaker-tags`, `keyword-blowup`,
-  `blur-focus`, tunable with `animationOptions`
+  `blur-focus`, `emoji-beat`, `impact-shake`, `arc`, `auto-contrast`, tunable with `animationOptions`
   (e.g. `{ bounceScale: 0.2 }`). Add your own with `registerEffect` (2.0): an effect
   sees every word on screen with its state (past, active, future), line and timing.
+- **Styles that read more than the words** (2.0) — Emoji Beat draws color emoji
+  (Noto Color Emoji, loaded with the preset font) from `Caption.emoji` or
+  `EMOJI_KEYWORDS`; Impact Shake shakes words by `Caption.loudness`, which
+  `measureLoudness(samples, sampleRate, captions)` fills from the audio;
+  Auto Contrast sets its plate from the footage under the captions, through
+  `renderFrame`'s `backdrop` (`createBackdropSampler`). The server measures
+  loudness and samples the video on its own; the browser overlay samples the
+  `<video>` it sits on (same-origin or CORS video).
 - **Full typography control** — family, weight, size, stroke, shadow, capitalization,
   italic, underline, active/past word colors.
 - **Sentence-aware chunking** — screens end at sentences, speaker changes and pauses; lines
