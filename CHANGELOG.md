@@ -9,6 +9,10 @@ Release candidate, published with the `next` tag.
 Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
 
 ### captions.js
+- **Fixed:** `npx captions.js` on Windows. The package's command was named
+  `captions.js`, which Windows opened with Windows Script Host instead of Node,
+  so it did nothing. The command is now `captions-js`; `npx captions.js …` is
+  unchanged.
 - **Added:** four presets with new effects. **Spring Pop** (`spring`): words
   appear as they are spoken, each on a damped spring with overshoot.
   **Highlight Sweep** (`highlight-sweep`): a plate grows behind the spoken word

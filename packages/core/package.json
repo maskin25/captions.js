@@ -37,7 +37,7 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "bin": {
-    "captions.js": "bin/captions.cjs"
+    "captions-js": "bin/captions.cjs"
   },
   "exports": {
     ".": {
