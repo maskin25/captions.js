@@ -99,5 +99,59 @@ await page.waitForTimeout(400);
 assert.equal(await page.evaluate(() => window.instance.getRenderCount()), stopped, "renders after disable()");
 console.log("ok   disable() stops rendering");
 
+// letterboxed: a vertical video in a wide box. Captions stay on the picture
+// at its scale (the browser draws it centered, object-fit: contain), and the
+// canvas covers the box, so nothing is stretched or clipped.
+for (const fit of ["contain", "cover"]) {
+  const result = await page.evaluate(async (fit) => {
+    const { default: captionsjs, getPreset } = await import("captions.js");
+    const box = document.createElement("div");
+    box.style.cssText = "position:relative;width:640px;height:360px";
+    const v = document.createElement("video");
+    v.src = window.video.src;
+    v.muted = true;
+    v.style.cssText = `width:640px;height:360px;object-fit:${fit}`;
+    box.appendChild(v);
+    document.body.appendChild(box);
+    await new Promise((r) => (v.readyState >= 1 ? r() : v.addEventListener("loadedmetadata", r, { once: true })));
+    v.currentTime = 1.1;
+    await new Promise((r) => v.addEventListener("seeked", r, { once: true }));
+    const words = ["wide", "words", "on", "a", "narrow", "picture"].map((word, i) => ({ word, startTime: i * 0.4, endTime: i * 0.4 + 0.35 }));
+    const instance = captionsjs({ video: v, preset: getPreset("Karaoke"), captions: words });
+    await new Promise((r) => setTimeout(r, 600));
+    const canvas = box.querySelector("canvas");
+    const context = canvas.getContext("2d");
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let minX = Infinity, maxX = -1, ink = 0;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        if (data[(y * width + x) * 4 + 3]) { ink++; minX = Math.min(minX, x); maxX = Math.max(maxX, x); }
+    const ratio = canvas.width / canvas.getBoundingClientRect().width; // device pixels per CSS pixel
+    const out = { css: [canvas.getBoundingClientRect().width, canvas.getBoundingClientRect().height], scale: instance.stage.scale(), pos: instance.stage.position(), ink, minX: minX / ratio, maxX: maxX / ratio };
+    instance.destroy();
+    box.remove();
+    return out;
+  }, fit);
+  assert.deepEqual(result.css, [640, 360], `${fit}: the canvas should cover the box`);
+  assert.equal(result.scale.x, result.scale.y, `${fit}: captions stretched (${JSON.stringify(result.scale)})`);
+  // with cover the picture is cropped, and bottom captions with it, like the picture itself
+  if (fit === "contain") assert.ok(result.ink > 500, `${fit}: no captions drawn`);
+  if (fit === "contain") {
+    // the picture is 202.5 px wide, centered: 218.75 … 421.25
+    assert.ok(Math.abs(result.scale.x - 0.5625) < 1e-6 && Math.abs(result.pos.x - 218.75) < 1e-6, JSON.stringify(result));
+    // centered on the picture, no wider than it plus the outline and shadow
+    // (unfixed, they spread over the whole 640 px box)
+    const center = (result.minX + result.maxX) / 2;
+    assert.ok(Math.abs(center - 320) < 4 && result.minX >= 196 && result.maxX <= 444, `contain: captions off the picture (${result.minX.toFixed(1)}–${result.maxX.toFixed(1)} px)`);
+  } else {
+    // the picture fills the width: 640/360 = 1.78, centered vertically
+    assert.ok(Math.abs(result.scale.x - 640 / 360) < 1e-6 && Math.abs(result.pos.y - (360 - 640 * (640 / 360)) / 2) < 1e-6, JSON.stringify(result));
+  }
+  console.log(
+    `ok   letterboxed (${fit}): scale ${result.scale.x.toFixed(4)}, offset ${result.pos.x.toFixed(1)},${result.pos.y.toFixed(1)}` +
+      (result.ink ? `, captions at ${result.minX.toFixed(0)}–${result.maxX.toFixed(0)} px of 640` : ""),
+  );
+}
+
 await browser.close();
 fs.rmSync(dir, { recursive: true, force: true });

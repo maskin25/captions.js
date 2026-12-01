@@ -44,6 +44,10 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
           # Playwright 1.56 has no build for the runner's Ubuntu 26.04; the 24.04 one runs
           PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+      - name: Test the browser overlay (playback, edits, letterboxed video)
+        run: pnpm --filter @captionsjs/server test:overlay
+        env:
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
       - name: Upload golden-frame diffs
         if: failure()
         uses: actions/upload-artifact@v4
