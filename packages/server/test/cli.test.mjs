@@ -130,10 +130,11 @@ console.log("ok   the image entrypoint runs the CLI (no arguments: help)");
 {
   const port = 40000 + Math.floor(Math.random() * 20000);
   const { spawn } = await import("node:child_process");
-  const server = spawn(process.execPath, [cli, "serve", "--port", String(port)], { stdio: "ignore" });
+  const server = spawn(process.execPath, [cli, "serve", "--port", String(port)], { stdio: ["ignore", "ignore", "inherit"] });
   try {
     let health;
-    for (let i = 0; i < 50 && !health; i++) {
+    // up to 20 s: a busy CI runner can take a while to load the service
+    for (let i = 0; i < 200 && !health; i++) {
       await new Promise((r) => setTimeout(r, 100));
       health = await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json()).catch(() => undefined);
     }

@@ -1,6 +1,6 @@
 {
   "name": "captions.js",
-  "version": "1.10.0",
+  "version": "2.0.0-rc.1",
   "private": false,
   "license": "MIT",
   "homepage": "https://captionsjs.dev",
@@ -37,7 +37,7 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "bin": {
-    "captions.js": "bin/captions.cjs"
+    "captions-js": "bin/captions.cjs"
   },
   "exports": {
     ".": {

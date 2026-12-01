@@ -1,10 +1,21 @@
 # Changelog
 
-## Unreleased (2.0)
+## Unreleased
+
+## captions.js 2.0.0-rc.1 · @captionsjs/server 0.2.0-rc.1 · @captionsjs/react 0.1.0-rc.1 — 2026-11-30
+
+Release candidate, published with the `next` tag.
 
 Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
 
 ### captions.js
+- **Fixed:** `npx captions.js` on Windows. The package's command was named
+  `captions.js`, which Windows opened with Windows Script Host instead of Node,
+  so it did nothing. The command is now `captions-js`; `npx captions.js …` is
+  unchanged.
+- **Fixed:** arguments with spaces (`-p "Focus Box"`) reach the server intact
+  on Windows: the launcher runs npm's npx script with Node instead of through
+  `cmd`, which split them.
 - **Added:** four presets with new effects. **Spring Pop** (`spring`): words
   appear as they are spoken, each on a damped spring with overshoot.
   **Highlight Sweep** (`highlight-sweep`): a plate grows behind the spoken word
@@ -158,7 +169,7 @@ Upgrading from 1.x: see [MIGRATION.md](./MIGRATION.md).
   match). The reference height is exported as `REFERENCE_HEIGHT` (480), with
   `frameScale(height)`.
 
-### @captionsjs/react 0.1.0 (new)
+### @captionsjs/react (new)
 - `<Captions video={ref} captions={words} preset="Karaoke" />` and
   `useCaptions(video, options)`: the captions.js overlay as a React component
   and hook. Presets by name or object; changes to `preset` and `captions`
