@@ -395,31 +395,29 @@ export class Captions {
 
     this.videoWidth = currentVideoWidth;
     this.videoHeight = currentVideoHeight;
-
-    this.stage.width(this.videoWidth);
-    this.stage.height(this.videoHeight);
     this.dirty = true;
 
     const rect = this.video.getBoundingClientRect();
     const stageContainer = this.stage.container() as HTMLDivElement;
+    const boxWidth = rect.width || stageContainer.offsetWidth || this.videoWidth;
+    const boxHeight = rect.height || stageContainer.offsetHeight || this.videoHeight;
 
-    const displayWidth =
-      rect.width || stageContainer.offsetWidth || this.videoWidth;
-    const displayHeight =
-      rect.height || stageContainer.offsetHeight || this.videoHeight;
-
-    if (displayWidth && displayHeight) {
-      stageContainer.style.width = `${displayWidth}px`;
-      stageContainer.style.height = `${displayHeight}px`;
-
-      const scaleX = displayWidth / this.videoWidth;
-      const scaleY = displayHeight / this.videoHeight;
-      this.stage.scale({ x: scaleX, y: scaleY });
-    } else {
-      this.stage.scale({ x: 1, y: 1 });
-      stageContainer.style.width = `${this.videoWidth}px`;
-      stageContainer.style.height = `${this.videoHeight}px`;
-    }
+    // The stage covers the element's box; the captions are drawn in video
+    // pixels and placed where the browser draws the picture inside that box.
+    stageContainer.style.width = `${boxWidth}px`;
+    stageContainer.style.height = `${boxHeight}px`;
+    stageContainer.style.overflow = "hidden";
+    this.stage.width(boxWidth);
+    this.stage.height(boxHeight);
+    const frame = videoContentBox(
+      boxWidth,
+      boxHeight,
+      this.videoWidth,
+      this.videoHeight,
+      getComputedStyle(this.video).objectFit,
+    );
+    this.stage.scale({ x: frame.scaleX, y: frame.scaleY });
+    this.stage.position({ x: frame.x, y: frame.y });
 
     this.stage.batchDraw();
   }
@@ -439,6 +437,35 @@ export class Captions {
     }
     return container;
   }
+}
+
+/**
+ * Where a `<video>` draws its picture inside its box, by CSS `object-fit`
+ * (centered, as with the default `object-position`). A video letterboxes by
+ * default (`contain`), so a vertical clip in a wide box has bars at the sides
+ * and the captions must stay on the picture, at the picture's scale.
+ *
+ * @internal
+ */
+export function videoContentBox(
+  boxWidth: number,
+  boxHeight: number,
+  videoWidth: number,
+  videoHeight: number,
+  objectFit: string = "contain",
+) {
+  const sx = boxWidth / videoWidth;
+  const sy = boxHeight / videoHeight;
+  if (objectFit === "fill") return { x: 0, y: 0, scaleX: sx, scaleY: sy };
+  let scale =
+    objectFit === "cover" ? Math.max(sx, sy) : objectFit === "none" ? 1 : Math.min(sx, sy);
+  if (objectFit === "scale-down") scale = Math.min(1, scale);
+  return {
+    x: (boxWidth - videoWidth * scale) / 2,
+    y: (boxHeight - videoHeight * scale) / 2,
+    scaleX: scale,
+    scaleY: scale,
+  };
 }
 
 /**
