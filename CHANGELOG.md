@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### captions.js
+
+- Overlay: captions on a looping video no longer vanish on the second pass (Firefox). When frame callbacks stop or report the previous pass's time, the overlay follows `currentTime` instead.
+- Overlay: a letterboxed video (`object-fit: contain` or `cover`) gets captions on the picture at its scale, not stretched over the bars.
+
 ## captions.js 2.0.0-rc.1 · @captionsjs/server 0.2.0-rc.1 · @captionsjs/react 0.1.0-rc.1 — 2026-11-30
 
 Release candidate, published with the `next` tag.

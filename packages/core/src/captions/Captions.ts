@@ -32,6 +32,11 @@ export type CaptionsOptions = {
   debug?: boolean;
 };
 
+/** A frame callback older than this means the browser stopped sending them. */
+const STALE_FRAME_MS = 250;
+/** A frame's media time further than this from currentTime is not believed. */
+const MAX_FRAME_DRIFT_S = 0.5;
+
 /**
  * Imperative controller that owns the Konva stage lifecycle for a single video element.
  *
@@ -52,6 +57,8 @@ export class Captions {
   private videoFrameId: number | null = null;
   /** Media time of the last presented video frame, from requestVideoFrameCallback. */
   private videoFrameTime: number | null = null;
+  /** When the last video frame callback arrived (performance.now()). */
+  private videoFrameAt = 0;
   private videoWidth = 0;
   private videoHeight = 0;
   private readonly debug: boolean;
@@ -75,8 +82,10 @@ export class Captions {
   };
 
   private readonly handleSeeked = () => {
-    // Paused + seek: the time changes without the video playing.
+    // Paused + seek: the time changes without the video playing. A loop is a
+    // seek too: forget the last frame's time until the next frame arrives.
     this.dirty = true;
+    this.videoFrameTime = null;
   };
 
   /**
@@ -86,8 +95,13 @@ export class Captions {
    * `video.currentTime`.
    */
   private readonly animationLoop = () => {
+    // Frame callbacks can stop or report a stale time (Firefox, after a
+    // looped video restarts): then follow currentTime, as when paused.
     const followsVideoFrames =
-      this.videoFrameId !== null && !this.video.paused && this.videoFrameTime !== null;
+      this.videoFrameId !== null &&
+      !this.video.paused &&
+      this.videoFrameTime !== null &&
+      performance.now() - this.videoFrameAt < STALE_FRAME_MS;
     if (followsVideoFrames) {
       if (this.dirty) this.updateFrame(this.videoFrameTime!);
     } else {
@@ -104,8 +118,13 @@ export class Captions {
     _now: number,
     metadata: { mediaTime: number },
   ) => {
-    this.videoFrameTime = metadata.mediaTime;
-    this.updateFrame(metadata.mediaTime);
+    // Trust the frame's media time only near currentTime: some browsers keep
+    // reporting the previous pass's time after a looped video restarts.
+    const trusted =
+      Math.abs(metadata.mediaTime - this.video.currentTime) < MAX_FRAME_DRIFT_S;
+    this.videoFrameTime = trusted ? metadata.mediaTime : null;
+    this.videoFrameAt = performance.now();
+    if (trusted) this.updateFrame(metadata.mediaTime);
     this.requestVideoFrame();
   };
 

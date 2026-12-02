@@ -99,6 +99,62 @@ await page.waitForTimeout(400);
 assert.equal(await page.evaluate(() => window.instance.getRenderCount()), stopped, "renders after disable()");
 console.log("ok   disable() stops rendering");
 
+// a looping video whose frame callbacks go wrong after the first pass, as in
+// Firefox: they stop, or keep the previous pass's time. Captions must still
+// follow playback (they used to vanish until the video was paused).
+for (const fault of ["stop", "stale"]) {
+  const result = await page.evaluate(async (fault) => {
+    const { default: captionsjs, getPreset } = await import("captions.js");
+    const box = document.createElement("div");
+    box.style.cssText = "position:relative;width:360px;height:640px";
+    const v = document.createElement("video");
+    v.src = window.video.src;
+    v.muted = true;
+    v.loop = true;
+    v.style.cssText = "width:360px;height:640px";
+    box.appendChild(v);
+    document.body.appendChild(box);
+    await new Promise((r) => (v.readyState >= 1 ? r() : v.addEventListener("loadedmetadata", r, { once: true })));
+    const real = v.requestVideoFrameCallback.bind(v);
+    let looped = false;
+    v.addEventListener("seeked", () => (looped = true));
+    v.requestVideoFrameCallback = (cb) =>
+      real((now, meta) => {
+        if (!looped) return cb(now, meta);
+        if (fault === "stale") cb(now, { ...meta, mediaTime: meta.mediaTime + 3 });
+        // "stop": swallow the callback, like a browser that stopped sending them
+      });
+    // words over the whole 3 s clip, so there is always something to draw
+    const words = ["one", "two", "three", "four", "five", "six"].map((word, i) => ({ word, startTime: i * 0.5, endTime: i * 0.5 + 0.5 }));
+    const instance = captionsjs({ video: v, preset: getPreset("Karaoke"), captions: words });
+    v.currentTime = 2.2;
+    await new Promise((r) => v.addEventListener("seeked", r, { once: true }));
+    looped = false;
+    await v.play();
+    await new Promise((r) => v.addEventListener("seeked", r, { once: true })); // the loop
+    const ink = () => {
+      const canvas = box.querySelector("canvas");
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      let n = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i]) n++;
+      return n;
+    };
+    const samples = [];
+    for (let i = 0; i < 6; i++) {
+      await new Promise((r) => setTimeout(r, 300));
+      samples.push({ t: v.currentTime, ink: ink(), renders: instance.getRenderCount() });
+    }
+    instance.destroy();
+    box.remove();
+    return samples;
+  }, fault);
+  const blank = result.filter((s) => s.ink < 200);
+  assert.equal(blank.length, 0, `${fault}: captions missing on the second pass: ${JSON.stringify(result)}`);
+  // they follow playback, not a frozen frame
+  assert.ok(result.at(-1).renders - result[0].renders >= 10, `${fault}: captions froze on the second pass: ${JSON.stringify(result)}`);
+  console.log(`ok   looped video, frame callbacks ${fault === "stop" ? "stop" : "report a stale time"}: captions on the second pass`);
+}
+
 // letterboxed: a vertical video in a wide box. Captions stay on the picture
 // at its scale (the browser draws it centered, object-fit: contain), and the
 // canvas covers the box, so nothing is stretched or clipped.
