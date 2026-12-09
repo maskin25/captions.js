@@ -11,6 +11,7 @@ import { probeVideo, readFfmpeg, runFfmpeg } from "./ffmpeg.js";
 
 export { probeVideo };
 
+/** What {@link burnCaptions} takes: the video, the captions, the preset and where to write. */
 export interface BurnCaptionsParams {
   /** Input video: local path or http(s) URL. */
   video: string;

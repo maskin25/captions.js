@@ -3,6 +3,8 @@
  *
  * Uses the exact same `renderFrame` as the browser overlay, drawn through
  * skia-canvas. No headless browser.
+ *
+ * @packageDocumentation
  */
 export {
   burnCaptions,
