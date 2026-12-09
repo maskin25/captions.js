@@ -23,6 +23,13 @@ This cheat sheet summarizes all the key scripts for working with the `captions.j
 | ------- | ------------------------------------- | ------------------------------------------------------------------------ |
 | `build` | `pnpm --filter captions.js run build` | Builds the library using `tsup` (CJS, ESM, and TypeScript declarations). |
 | `clean` | `pnpm --filter captions.js run clean` | Deletes the build folder (`dist`).                                       |
+| `api:check` | `pnpm --filter captions.js run api:check` | Fails if the public API differs from `etc/captions.js.api.md`; `api:update` rewrites the report. |
+| `docs:check` | `pnpm --filter captions.js run docs:check` | Fails if a public export, or a field of one, has no doc comment. The site's API reference is built from these comments. |
+
+`@captionsjs/server` and `@captionsjs/react` have the same `api:*` and
+`docs:check` scripts; CI runs all of them. In core's `typedoc.json`,
+`intentionallyNotDocumented` lists the keys inside `ANNOTATIONS_SCHEMA`, a
+JSON Schema literal whose keys document themselves.
 
 **Example:**
 

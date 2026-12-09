@@ -13,11 +13,17 @@ import type { CaptionTrack, TrackWord } from "./track.types";
  * @public
  */
 export interface CaptionAnnotations {
+  /** Format version. Always 1. */
   version: 1;
+  /** Words to emphasize. Words not listed keep their emphasis. */
   emphasis: EmphasisAnnotation[];
 }
 
-/** @public */
+/**
+ * One word to emphasize, in {@link CaptionAnnotations}.
+ *
+ * @public
+ */
 export interface EmphasisAnnotation {
   /** Position of the word in `track.words`, from 0, as numbered in the prompt. */
   index: number;
@@ -40,17 +46,25 @@ export interface EmphasisAnnotation {
  * @public
  */
 export interface AnnotationIssue {
+  /** What happened to the entry; see the list above. */
   kind: "invalid" | "out-of-range" | "shifted" | "not-found" | "manual-wins" | "duplicate";
   /** Position of the entry in `annotations.emphasis`. */
   entry: number;
+  /** The problem in words, for logs. */
   message: string;
 }
 
-/** @public */
+/**
+ * Result of {@link applyAnnotations}.
+ *
+ * @public
+ */
 export interface AnnotationResult {
+  /** A new track with the emphasis applied. The input track is not changed. */
   track: CaptionTrack;
   /** Number of words whose emphasis now comes from the annotations. */
   applied: number;
+  /** Entries that were adjusted or skipped, and why. */
   issues: AnnotationIssue[];
 }
 

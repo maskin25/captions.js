@@ -86,6 +86,12 @@ export interface DeepgramResponseEnvelope {
   error?: string | null;
 }
 
+/**
+ * A Deepgram pre-recorded transcription response, bare or in the JS SDK's
+ * `{ result, error }` envelope.
+ *
+ * @public
+ */
 export type DeepgramResponse = DeepgramResultPayload | DeepgramResponseEnvelope;
 
 const isEnvelope = (value: DeepgramResponse): value is DeepgramResponseEnvelope =>

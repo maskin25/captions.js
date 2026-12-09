@@ -41,7 +41,11 @@ const packageRoot = path.resolve(
 /** Fonts checked into the repo (used by the Docker image, not shipped to npm). */
 const bundledFontsDir = path.join(packageRoot, "assets", "fonts");
 
-export const defaultFontCacheDir = () =>
+/**
+ * Where downloaded fonts are cached: `$CAPTIONSJS_CACHE_DIR/fonts`, else
+ * `$XDG_CACHE_HOME/captionsjs/fonts`, else `~/.cache/captionsjs/fonts`.
+ */
+export const defaultFontCacheDir = (): string =>
   process.env.CAPTIONSJS_CACHE_DIR
     ? path.join(process.env.CAPTIONSJS_CACHE_DIR, "fonts")
     : path.join(
@@ -123,10 +127,11 @@ const downloadGoogleFont = async (
   return target;
 };
 
+/** Where {@link resolveFontFile} looks for a font, and whether it may download one. */
 export interface ResolveFontOptions {
   /** Extra directory with Google-Fonts-style folders to search first. */
   fontsDir?: string;
-  /** Where downloaded fonts are cached. Defaults to ~/.cache/captionsjs/fonts. */
+  /** Where downloaded fonts are cached. Defaults to {@link defaultFontCacheDir}. */
   cacheDir?: string;
   /** Set to false to fail instead of downloading from Google Fonts. */
   download?: boolean;

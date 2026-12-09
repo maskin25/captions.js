@@ -9,21 +9,31 @@
  * @public
  */
 export interface CaptionTrack {
+  /** Every spoken word, in time order. */
   words: TrackWord[];
   /** Sentence-like units. Screens never span two of them. */
   sentences?: TrackSegment[];
   /** Larger units such as paragraphs or speaker turns. */
   paragraphs?: TrackSegment[];
+  /** The people speaking, when the transcript tells them apart. */
   speakers?: TrackSpeaker[];
   /** Non-speech audio: laughter, music, applause. */
   events?: TrackEvent[];
+  /** Where the track came from and its language. */
   meta?: TrackMeta;
 }
 
-/** @public */
+/**
+ * One word of a {@link CaptionTrack}.
+ *
+ * @public
+ */
 export interface TrackWord {
+  /** The word, punctuation included. */
   text: string;
+  /** Start in seconds. */
   start: number;
+  /** End in seconds. */
   end: number;
   /** 0–1, as reported by the speech-to-text engine. */
   confidence?: number;
@@ -50,25 +60,45 @@ export interface TrackWord {
  */
 export type EmphasisSource = "manual" | "annotation" | "audio";
 
-/** @public */
+/**
+ * A stretch of time: a sentence or a paragraph.
+ *
+ * @public
+ */
 export interface TrackSegment {
+  /** Start in seconds. */
   start: number;
+  /** End in seconds. */
   end: number;
+  /** Id of the speaker, in {@link CaptionTrack.speakers}. */
   speaker?: string;
 }
 
-/** @public */
+/**
+ * A person speaking in the track.
+ *
+ * @public
+ */
 export interface TrackSpeaker {
+  /** Id that words and segments refer to, e.g. "0" or "A". */
   id: string;
+  /** Display name, e.g. from a WebVTT `<v Scott>` voice. */
   name?: string;
+  /** Free-form role, e.g. "host". Not read by the renderer. */
   role?: string;
 }
 
-/** @public */
+/**
+ * A non-speech sound, such as laughter or music.
+ *
+ * @public
+ */
 export interface TrackEvent {
   /** Lowercase kind, e.g. `laughter`, `music`, `applause`. */
   type: string;
+  /** Start in seconds. */
   start: number;
+  /** End in seconds. */
   end: number;
   /** Original text of the event, e.g. `(laughs)` or `[Music]`. */
   label?: string;
@@ -91,8 +121,13 @@ export type TrackSource =
   | "elevenlabs"
   | "track";
 
-/** @public */
+/**
+ * Facts about a whole {@link CaptionTrack}.
+ *
+ * @public
+ */
 export interface TrackMeta {
+  /** The adapter that made the track. */
   source?: TrackSource;
   /** Main language of the track (BCP 47 or the engine's code). */
   language?: string;

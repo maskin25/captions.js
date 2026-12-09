@@ -3,10 +3,15 @@ import { execFile, spawn } from "node:child_process";
 export const ffmpegBin = () => process.env.FFMPEG_PATH || "ffmpeg";
 export const ffprobeBin = () => process.env.FFPROBE_PATH || "ffprobe";
 
+/** What {@link probeVideo} reads from a video file. */
 export interface VideoInfo {
+  /** Width in px, as displayed (rotation applied). */
   width: number;
+  /** Height in px, as displayed (rotation applied). */
   height: number;
+  /** Length in seconds. */
   duration: number;
+  /** Frames per second of the first video stream. */
   fps: number;
 }
 

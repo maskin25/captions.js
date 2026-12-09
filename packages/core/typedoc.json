@@ -1,0 +1,48 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "src/index.ts"
+  ],
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "emit": "none",
+  "validation": {
+    "notDocumented": true,
+    "invalidLink": true,
+    "notExported": false
+  },
+  "intentionallyNotDocumented": [
+    "ANNOTATIONS_SCHEMA.__type.$schema",
+    "ANNOTATIONS_SCHEMA.__type.additionalProperties",
+    "ANNOTATIONS_SCHEMA.__type.properties",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.additionalProperties",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.index",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.index.__type.description",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.index.__type.minimum",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.index.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.reason",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.reason.__type.description",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.reason.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.text",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.text.__type.description",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.text.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.value",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.value.__type.description",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.value.__type.maximum",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.value.__type.minimum",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.properties.__type.value.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.required",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.items.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.emphasis.__type.type",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.version",
+    "ANNOTATIONS_SCHEMA.__type.properties.__type.version.__type.const",
+    "ANNOTATIONS_SCHEMA.__type.required",
+    "ANNOTATIONS_SCHEMA.__type.title",
+    "ANNOTATIONS_SCHEMA.__type.type"
+  ],
+  "treatValidationWarningsAsErrors": true
+}

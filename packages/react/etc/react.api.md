@@ -15,7 +15,7 @@ function Captions(input: CaptionsProps): null;
 export { Captions }
 export default Captions;
 
-// @public (undocumented)
+// @public
 export interface CaptionsProps extends UseCaptionsOptions {
     video: VideoInput;
 }
@@ -32,7 +32,7 @@ export function useCaptions(video: VideoInput, options: UseCaptionsOptions): {
     preset: StylePreset;
 };
 
-// @public (undocumented)
+// @public
 export interface UseCaptionsOptions {
     captions?: Caption[] | null;
     debug?: boolean;

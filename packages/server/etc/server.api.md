@@ -35,26 +35,20 @@ export interface BurnCaptionsParams {
     x264Preset?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface BurnCaptionsResult {
     annotated?: number;
     annotationIssues?: AnnotationIssue[];
-    // (undocumented)
     durationSec: number;
     emphasized: number;
-    // (undocumented)
     fps: number;
-    // (undocumented)
     frames: number;
-    // (undocumented)
     height: number;
-    // (undocumented)
     output: string;
-    // (undocumented)
     width: number;
 }
 
-// @public (undocumented)
+// @public
 export const defaultFontCacheDir: () => string;
 
 // @public
@@ -71,22 +65,18 @@ export const probeVideo: (videoPath: string) => Promise<VideoInfo>;
 // @public
 export const resolveFontFile: (font: Pick<FontSettings, "fontFamily" | "fontWeight" | "italic">, options?: ResolveFontOptions) => Promise<string>;
 
-// @public (undocumented)
+// @public
 export interface ResolveFontOptions {
     cacheDir?: string;
     download?: boolean;
     fontsDir?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface VideoInfo {
-    // (undocumented)
     duration: number;
-    // (undocumented)
     fps: number;
-    // (undocumented)
     height: number;
-    // (undocumented)
     width: number;
 }
 

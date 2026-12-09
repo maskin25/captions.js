@@ -60,12 +60,19 @@ export interface BurnCaptionsParams {
   onProgress?: (progress: { frame: number; totalFrames: number }) => void;
 }
 
+/** What {@link burnCaptions} made. */
 export interface BurnCaptionsResult {
+  /** Path of the written video. */
   output: string;
+  /** Number of caption frames rendered. */
   frames: number;
+  /** Video width in px, after rotation. */
   width: number;
+  /** Video height in px, after rotation. */
   height: number;
+  /** Frame rate the captions were rendered at. */
   fps: number;
+  /** Length of the video in seconds. */
   durationSec: number;
   /** Words whose emphasis came from `annotations`. */
   annotated?: number;

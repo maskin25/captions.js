@@ -33,6 +33,11 @@ jobs:
           pnpm --filter captions.js api:check
           pnpm --filter @captionsjs/server api:check
           pnpm --filter @captionsjs/react api:check
+      - name: Every public export documented
+        run: |
+          pnpm --filter captions.js docs:check
+          pnpm --filter @captionsjs/server docs:check
+          pnpm --filter @captionsjs/react docs:check
       - name: Typecheck configurator
         run: pnpm --filter @maskin25/captions-configurator exec tsc --noEmit -p .
       - name: Test core (exports/types under every moduleResolution)

@@ -23,7 +23,11 @@ export type PresetInput = StylePresetName | (string & {}) | StylePreset;
  */
 export type VideoInput = RefObject<HTMLVideoElement | null> | HTMLVideoElement | null | undefined;
 
-/** @public */
+/**
+ * Options for {@link useCaptions}.
+ *
+ * @public
+ */
 export interface UseCaptionsOptions {
   /** Style preset, by name or as an object. */
   preset: PresetInput;
@@ -35,7 +39,12 @@ export interface UseCaptionsOptions {
   debug?: boolean;
 }
 
-/** @public */
+/**
+ * Props of the {@link Captions} component: the video plus the
+ * {@link UseCaptionsOptions}.
+ *
+ * @public
+ */
 export interface CaptionsProps extends UseCaptionsOptions {
   /** The video to draw over. Its parent element gets the overlay. */
   video: VideoInput;
@@ -67,7 +76,15 @@ export const resolvePreset = (preset: PresetInput): StylePreset =>
  *
  * @public
  */
-export function useCaptions(video: VideoInput, options: UseCaptionsOptions) {
+export function useCaptions(
+  video: VideoInput,
+  options: UseCaptionsOptions,
+): {
+  /** The overlay, or `null` before mount and while `enabled` is false. */
+  controller: CaptionsController | null;
+  /** The preset in use, looked up by name if a name was given. */
+  preset: StylePreset;
+} {
   const { preset, captions = null, enabled = true, debug = false } = options;
   const resolved = useMemo(() => resolvePreset(preset), [preset]);
   const [controller, setController] = useState<CaptionsController | null>(null);

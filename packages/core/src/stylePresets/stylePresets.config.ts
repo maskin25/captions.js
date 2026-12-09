@@ -8,11 +8,15 @@ import { CaptionsSettings } from "../entities/captions/captions.types";
 export interface StylePreset {
   /** Optional id for apps that store presets; built-in presets have none. */
   id?: number;
+  /** Everything the renderer reads: style, animation, layout. */
   captionsSettings: CaptionsSettings;
   /** Optional layout hints for apps that use them; not read by the renderer. */
   layoutSettings?: {
+    /** Aspect ratio of the frame, e.g. "9:16". */
     aspectRatio: string;
+    /** Layout modes an app may switch between. */
     aIAutoLayout: string[];
+    /** Aspect ratio to fit the layout to. */
     fitLayoutAspectRatio: string;
   };
 }

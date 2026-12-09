@@ -26,7 +26,12 @@ interface WhisperCppSegment {
  * @public
  */
 export interface WhisperCppJson {
-  result?: { language?: string };
+  /** Run details; `language` is kept in the track's `meta.language`. */
+  result?: {
+    /** Detected or requested language. */
+    language?: string;
+  };
+  /** Segments with offsets in ms, and tokens with `-ojf`. */
   transcription: WhisperCppSegment[];
 }
 
@@ -57,7 +62,13 @@ const wordsFromTokens = (tokens: WhisperCppToken[]): TrackWord[] => {
   return words;
 };
 
-/** @public */
+/**
+ * Builds a track from whisper.cpp JSON. Word times are exact with `-ojf`
+ * tokens or `--max-len 1`, and spread over each segment otherwise (those
+ * words are marked `approximated`).
+ *
+ * @public
+ */
 export const fromWhisperCpp = (input: WhisperCppJson): CaptionTrack => {
   const words: TrackWord[] = [];
   const sentences: TrackSegment[] = [];

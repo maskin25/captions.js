@@ -36,10 +36,17 @@ type GoogleFontFaceEntry = {
   unicodeRange?: string;
 };
 
+/**
+ * Options for {@link preloadGoogleFont}.
+ *
+ * @public
+ */
 export type LoadGoogleFontOptions = {
+  /** Weights to load, e.g. `["400", "900"]`. Default `["400", "700"]`; a family without them falls back to 400 and 700. */
   weights?: string[];
+  /** Load only the glyphs for these characters (Google Fonts' `text=`). Smaller, but other characters fall back to another font. */
   text?: string;
-  // true => load every subset returned by Google CSS. This avoids late lazy fetches.
+  /** Load every character subset the family has, not only the ones `text` needs, so no subset arrives late. Default true. */
   preloadAllSubsets?: boolean;
 };
 
