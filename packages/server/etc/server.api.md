@@ -14,7 +14,7 @@ import { StylePreset } from 'captions.js';
 // @public
 export const burnCaptions: (params: BurnCaptionsParams) => Promise<BurnCaptionsResult>;
 
-// @public (undocumented)
+// @public
 export interface BurnCaptionsParams {
     annotations?: string | CaptionAnnotations | Record<string, unknown>;
     captions: string | Caption[] | Record<string, unknown>;
@@ -79,7 +79,5 @@ export interface VideoInfo {
     height: number;
     width: number;
 }
-
-// (No @packageDocumentation comment for this package)
 
 ```
