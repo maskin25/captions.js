@@ -21,6 +21,60 @@ browser, with the same layout and motion.
 
 If Captions.js is useful for you, a quick ⭐ on [GitHub](https://github.com/maskin25/captions.js) helps a lot.
 
+## Quick start
+
+From a video to a captioned mp4 and a live preview in three steps. You need
+Node 20+ and FFmpeg (`brew install ffmpeg`, `apt install ffmpeg`).
+
+**1. Get word timings.** Any speech-to-text that returns word timestamps works
+as it is ([full list](#captions-input)). Locally, with
+[Whisper](https://github.com/openai/whisper):
+
+```bash
+whisper clip.mp4 --model turbo --word_timestamps True --output_format json
+```
+
+This writes `clip.json`. With the OpenAI API instead:
+
+```bash
+curl https://api.openai.com/v1/audio/transcriptions \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -F file=@clip.mp4 -F model=whisper-1 \
+  -F response_format=verbose_json -F "timestamp_granularities[]=word" > clip.json
+```
+
+**2. Burn the captions in.**
+
+```bash
+npx captions.js@next burn clip.mp4 clip.json --preset "Focus Box"
+```
+
+This writes `clip.captions.mp4`. `npx captions.js@next presets` lists the
+other styles.
+
+**3. Preview the same captions live.** Save this as `index.html` next to the
+two files:
+
+```html
+<video id="video" src="clip.mp4" controls playsinline width="360"></video>
+<script type="module">
+  import captionsjs, { getPreset, toCaptions } from "https://esm.sh/captions.js@next";
+
+  const transcript = await fetch("clip.json").then((res) => res.json());
+
+  captionsjs({
+    video: document.getElementById("video"),
+    preset: getPreset("Focus Box"),
+    captions: toCaptions(transcript),
+  });
+</script>
+```
+
+Serve the folder (`npx serve`, since pages opened from disk can't `fetch`) and
+press play: the overlay draws the same words, layout and motion as the mp4.
+For an app, install the packages instead: [browser](#browser-overlay-on-a-video),
+[React](#react), [Node](#node-burn-into-video-with-ffmpeg).
+
 ## Why another captions library
 
 Editing captions is easy. Making the preview match the export is the hard part —
