@@ -141,7 +141,9 @@ outlines, shadows, spacing and boxes all grow by `frameScale(height)`, the same 
 as the browser overlay, so the export looks exactly like the preview. Line breaks are measured in font units, so the preview and the export
 break lines in the same places at any size. Browser and server draw text with
 different engines (Chromium vs Skia), so glyph edges can differ by a pixel; every
-preset is measured against the browser in [`docs/v2/parity.md`](./docs/v2/parity.md). Driving `renderFrame` yourself (custom pipelines, other encoders) — see
+preset is measured against the browser in [`docs/v2/parity.md`](./docs/v2/parity.md). Driving `renderFrame` yourself (custom pipelines, other encoders): load every
+font the preset draws with first (`presetFonts(preset)` lists them, effect fonts
+included), then see
 [`packages/server/src/render/burnCaptions.ts`](./packages/server/src/render/burnCaptions.ts).
 
 ## Captions input
@@ -161,8 +163,8 @@ type Caption = {
 ```
 
 `toCaptions(input)` auto-detects the format, so you can feed speech-to-text output
-straight in, as an object or as raw text. `getParagraphs(input)` returns paragraph
-structure when the provider supplies it.
+straight in, as an object or as raw text. Sentences, paragraphs and speakers,
+when the provider supplies them, are in `toTrack(input)` (below).
 
 | Input | Word times | Also carries |
 | --- | --- | --- |
@@ -338,11 +340,14 @@ preset's `animationOptions`. Register the same effect in the browser and on the
 server and the export keeps matching the preview.
 
 An effect may add nodes for looks, such as glow or depth copies of a word. Name
-extra `Text` nodes `DECORATION` (`name: DECORATION`, exported) so tools that read
+extra `Text` nodes `"decoration"` (`name: "decoration"`) so tools that read
 the words back from a layer can skip them. Size everything from the word's own
 `text.fontSize()`, so the effect looks the same at every frame size.
 
-> `registerEffect` and `animationOptions` arrive in 2.0.
+> `registerEffect` and `animationOptions` arrive in 2.0. Custom effects are
+> **experimental** in 2.x: effects work on Konva nodes directly, so the effect
+> API (`registerEffect`, the `Effect…` types, `attack`, `numberOption`) may
+> change in a minor release. Presets and `animationOptions` are stable.
 
 ## What's in the box
 

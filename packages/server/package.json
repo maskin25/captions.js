@@ -1,7 +1,7 @@
 {
   "name": "@captionsjs/server",
   "version": "0.2.0-rc.1",
-  "description": "Burn captions.js animated word-level captions into video with FFmpeg \u2014 same renderer as the browser preview, no headless browser.",
+  "description": "Burn captions.js animated word-level captions into video with FFmpeg — same renderer as the browser preview, no headless browser.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -52,7 +52,9 @@
     "previews": "node scripts/render-previews.mjs",
     "test:golden:update": "node test/golden.test.mjs --update",
     "test:parity": "node test/parity.test.mjs",
-    "test:overlay": "node test/overlay.test.mjs"
+    "test:overlay": "node test/overlay.test.mjs",
+    "api:check": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "dependencies": {
     "captions.js": "workspace:^",
@@ -63,6 +65,7 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@microsoft/api-extractor": "^7.60.2",
     "@types/express": "^4.17.21",
     "@types/node": "^20.11.19",
     "playwright": "1.56.1",

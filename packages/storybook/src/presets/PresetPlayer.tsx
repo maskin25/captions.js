@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva";
-import {
-  effectFonts,
-  getPreset,
-  preloadGoogleFont,
-  renderFrame,
-  type Caption,
-  type CaptionsSettings,
-} from "captions.js";
+import { getPreset, preloadGoogleFont, renderFrame, type Caption, type CaptionsSettings } from "captions.js";
+import { effectFonts } from "captions.js/internal";
 
 /** The phrase every preset story plays: the one the site's previews use. */
 const PHRASE: Caption[] = (

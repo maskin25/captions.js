@@ -33,7 +33,8 @@ import { chromium } from "playwright";
 import Konva from "konva";
 import "../dist/render/skia.js"; // Konva on skia-canvas, CPU only (as in the CLI)
 import { FontLibrary } from "skia-canvas";
-import { getEffect, getPreset, presetNames, registerEffect, renderFrame } from "captions.js";
+import { getPreset, presetNames, registerEffect, renderFrame } from "captions.js";
+  import { getEffect } from "captions.js/internal";
 import { resolveFontFile } from "../dist/render/fonts.js";
 import { fontCovers } from "./cmap.mjs";
 import { BLOCK_TOLERANCE, compare } from "./compare.mjs";
@@ -65,13 +66,15 @@ const ORIGIN = "http://parity.test";
 const page_html = `<!doctype html><html><head>
 <script type="importmap">{ "imports": {
   "konva": "${ORIGIN}/konva/lib/index.js",
-  "captions.js": "${ORIGIN}/core/index.mjs"
+  "captions.js": "${ORIGIN}/core/index.mjs",
+  "captions.js/internal": "${ORIGIN}/core/internal.mjs"
 } }</script>
 <style>html,body{margin:0;background:transparent}</style>
 </head><body><div id="stage"></div>
 <script type="module">
   import Konva from "konva";
-  import { getEffect, getPreset, registerEffect, renderFrame } from "captions.js";
+  import { getPreset, registerEffect, renderFrame } from "captions.js";
+  import { getEffect } from "captions.js/internal";
   import { layoutScreens } from "${ORIGIN}/frames.mjs";
   Konva.pixelRatio = 1;
   window.setFont = async ({ family, url, italic }) => {

@@ -3,7 +3,9 @@
  * footage (Auto Contrast). `data[y * width + x]` is the luma of a pixel,
  * 0–255. A width of 48–96 px is plenty.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export interface BackdropFrame {
   /** Media time of the frame in seconds. */
@@ -16,7 +18,9 @@ export interface BackdropFrame {
 /**
  * How the footage under a part of the frame looks.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export interface BackdropStats {
   /** Mean brightness, 0 (black) to 1 (white). */
@@ -28,7 +32,9 @@ export interface BackdropStats {
 /**
  * A part of the frame, as fractions of its width and height.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export interface BackdropRect {
   x: number;
@@ -42,7 +48,9 @@ export interface BackdropRect {
  * (seconds), or `undefined` when it has no frames for that. Pass one to
  * `renderFrame` as `backdrop`.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export type BackdropSampler = (
   rect: BackdropRect,
@@ -82,7 +90,9 @@ const statsOf = (frame: BackdropFrame, rect: BackdropRect) => {
  * The array is read on every call, not copied: a live preview may keep
  * pushing frames into it.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export const createBackdropSampler =
   (frames: BackdropFrame[]): BackdropSampler =>

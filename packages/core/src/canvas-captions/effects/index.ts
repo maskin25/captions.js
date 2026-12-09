@@ -1,3 +1,5 @@
+import type { CaptionsSettings } from "../../entities/captions/captions.types";
+import type { StylePreset } from "../../stylePresets/stylePresets.config";
 import { bounce } from "./bounce";
 import { box, boxWord } from "./box";
 import { pop, scaleIn, slideDown, slideLeft, slideUp } from "./screen";
@@ -69,7 +71,10 @@ const registry = new Map<string, Effect>([
  * slam, speaker-tags, keyword-blowup, blur-focus, emoji-beat, impact-shake,
  * arc, auto-contrast.
  *
- * @public
+ * Experimental: may change in a 2.x minor release. Effects work on Konva nodes directly, so a change in
+ * how captions are drawn can require changes to custom effects.
+ *
+ * @beta
  */
 export const registerEffect = (name: string, effect: Effect) => {
   if (!name || typeof effect?.apply !== "function") {
@@ -78,22 +83,36 @@ export const registerEffect = (name: string, effect: Effect) => {
   registry.set(name, effect);
 };
 
-/** The effect for an `animation` name; unknown names draw no animation. @public */
+/** The effect for an `animation` name; unknown names draw no animation. @internal */
 export const getEffect = (name: string): Effect => registry.get(name) ?? none;
 
 /**
  * Font families a preset's effect draws with besides the preset's own
  * (for example the emoji font of Emoji Beat). The overlay and the server
- * load these with the preset font.
+ * load these with the preset font. See `presetFonts` for the public helper.
  *
- * @public
+ * @internal
  */
 export const effectFonts = (settings: {
   animation: string;
   animationOptions?: Record<string, unknown>;
 }): string[] => getEffect(settings.animation).fonts?.(settings.animationOptions ?? {}) ?? [];
 
-/** Whether a preset's effect reads an input (see `Effect.needs`). @public */
+/** Whether a preset's effect reads an input (see `Effect.needs`). @internal */
+/**
+ * Every font family a preset draws with: its own font, then any its effect
+ * adds (the emoji font of Emoji Beat). Load them all before calling
+ * `renderFrame` yourself, e.g.
+ * `await Promise.all(presetFonts(preset).map((f) => preloadGoogleFont(f)))`. The
+ * overlay and `@captionsjs/server` do this on their own.
+ *
+ * @public
+ */
+export const presetFonts = (preset: StylePreset | CaptionsSettings): string[] => {
+  const settings = "captionsSettings" in preset ? preset.captionsSettings : preset;
+  return [...new Set([settings.style.font.fontFamily, ...effectFonts(settings)])];
+};
+
 export const effectNeeds = (
   settings: { animation: string },
   input: import("./types").EffectInput,

@@ -10,9 +10,21 @@
     "directory": "packages/react"
   },
   "description": "React component and hook for captions.js: animated word-level captions over a <video>.",
-  "keywords": ["captions", "subtitles", "react", "video", "animated-captions", "word-level", "captions.js"],
+  "keywords": [
+    "captions",
+    "subtitles",
+    "react",
+    "video",
+    "animated-captions",
+    "word-level",
+    "captions.js"
+  ],
   "type": "module",
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -35,7 +47,9 @@
     "dev": "tsup --watch",
     "test": "node test/ssr.test.mjs",
     "test:browser": "node test/browser.test.mjs",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "api:check": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "peerDependencies": {
     "captions.js": "^2.0.0-0",
@@ -43,6 +57,7 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@microsoft/api-extractor": "^7.60.2",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
     "captions.js": "workspace:*",

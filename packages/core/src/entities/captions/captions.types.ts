@@ -39,11 +39,6 @@ export interface CaptionsSettings {
      */
     highlightColor?: string;
     /**
-     * @deprecated Misspelled original name of {@link CaptionsSettings.style.highlightColor}.
-     * Still read when `highlightColor` is not set; will be removed in 2.0.
-     */
-    aplifiedWordColor?: string;
-    /**
      * Color of strongly emphasized words (emphasis × expressiveness ≥ 0.5)
      * while they are not the active word. Unset: emphasis changes size only.
      */

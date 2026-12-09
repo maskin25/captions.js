@@ -59,7 +59,7 @@ export function customizePreset(
   if (name !== undefined) settings.style.name = name;
   if (accent !== undefined) {
     // the deprecated field would otherwise show through on old readers
-    delete settings.style.aplifiedWordColor;
+    delete (settings.style as { aplifiedWordColor?: string }).aplifiedWordColor;
     const effect = getEffect(settings.animation);
     settings = effect.accent
       ? effect.accent(settings, accent)

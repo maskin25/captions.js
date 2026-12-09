@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { detectFormat } from "../dist/internal.mjs";
 import {
-  detectFormat,
   toCaptions,
   toTrack,
   trackToCaptions,

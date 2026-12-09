@@ -28,7 +28,12 @@ export type CaptionsOptions = {
   captions?: Caption[] | null;
   /** When false, caller must invoke {@link Captions.enable} manually. */
   autoEnable?: boolean;
-  /** Show debug bounding boxes around lines/blocks. */
+  /**
+   * Show debug bounding boxes around lines/blocks. For captions.js's own
+   * tools; may change or go away in any release.
+   *
+   * @internal
+   */
   debug?: boolean;
 };
 
@@ -359,7 +364,10 @@ export class Captions {
 
   /**
    * Number of times the scene has been rebuilt. Useful for diagnostics and
-   * tests — it stays flat while the video is paused.
+   * tests — it stays flat while the video is paused. May change or go
+   * away in any release.
+   *
+   * @internal
    */
   getRenderCount() {
     return this.renderCount;
@@ -486,13 +494,6 @@ export function videoContentBox(
     scaleY: scale,
   };
 }
-
-/**
- * Convenience alias for the concrete controller class.
- *
- * @public
- */
-export type CaptionsInstance = Captions;
 
 /**
  * Factory mirroring the legacy default export for ergonomic imports.

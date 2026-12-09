@@ -1,16 +1,6 @@
 import fs from "node:fs";
-import {
-  applyAnnotations,
-  parseAnnotations,
-  toCaptions,
-  speakersFromTrack,
-  toTrack,
-  trackToCaptions,
-  type SpeakerStyle,
-  type AnnotationIssue,
-  type Caption,
-  type CaptionAnnotations,
-} from "captions.js";
+import { applyAnnotations, parseAnnotations, toCaptions, toTrack, trackToCaptions, type SpeakerStyle, type AnnotationIssue, type Caption, type CaptionAnnotations } from "captions.js";
+import { speakersFromTrack } from "captions.js/internal";
 import { download } from "../utils/download.js";
 
 /**

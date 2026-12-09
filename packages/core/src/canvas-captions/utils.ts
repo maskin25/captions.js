@@ -344,14 +344,13 @@ function isArabic(text: string) {
 }
 
 /**
- * Active-word color of a settings object, honouring the deprecated
- * `aplifiedWordColor` name for settings saved before 1.10.
- *
- * @public
+ * Active-word color of a settings object. Settings saved before 1.10 may
+ * carry the old misspelled key `aplifiedWordColor`; it is no longer in the
+ * type but is still read when `highlightColor` is not set.
  */
 export const getHighlightColor = (captionsSettings: CaptionsSettings): string =>
   captionsSettings.style.highlightColor ??
-  captionsSettings.style.aplifiedWordColor ??
+  (captionsSettings.style as { aplifiedWordColor?: string }).aplifiedWordColor ??
   captionsSettings.style.font.fontColor;
 
 /** The `speakers` entry for a caption's speaker, if any. */

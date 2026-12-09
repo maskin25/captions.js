@@ -255,4 +255,16 @@ async function loadGoogleFontExactWeights(
   }
 }
 
-export const preloadGoogleFont = loadGoogleFont2;
+/**
+ * Loads a Google Fonts family into the page (`document.fonts`), so captions
+ * drawn with it measure and render right from the first frame. Calls for the
+ * same family share one download.
+ *
+ * @public
+ */
+export function preloadGoogleFont(
+  fontFamily: string,
+  options: LoadGoogleFontOptions = {},
+): Promise<void> {
+  return loadGoogleFont2(fontFamily, options);
+}

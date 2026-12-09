@@ -28,6 +28,11 @@ jobs:
           pnpm --filter captions.js build
           pnpm --filter @captionsjs/server build
           pnpm --filter @captionsjs/react build
+      - name: Public API unchanged (or its report updated in this PR)
+        run: |
+          pnpm --filter captions.js api:check
+          pnpm --filter @captionsjs/server api:check
+          pnpm --filter @captionsjs/react api:check
       - name: Typecheck configurator
         run: pnpm --filter @maskin25/captions-configurator exec tsc --noEmit -p .
       - name: Test core (exports/types under every moduleResolution)

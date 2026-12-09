@@ -10,12 +10,8 @@ export {
   type BurnCaptionsParams,
   type BurnCaptionsResult,
 } from "./render/burnCaptions.js";
-export {
-  annotateCaptions,
-  loadAnnotations,
-  loadCaptions,
-  normalizeCaptions,
-} from "./render/loadCaptions.js";
+export type { VideoInfo } from "./render/ffmpeg.js";
+export { loadAnnotations, loadCaptions } from "./render/loadCaptions.js";
 export {
   resolveFontFile,
   defaultFontCacheDir,

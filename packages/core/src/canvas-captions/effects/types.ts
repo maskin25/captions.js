@@ -2,10 +2,10 @@ import type Konva from "konva";
 import type { Caption, CaptionsSettings } from "../../entities/captions/captions.types";
 import type { BackdropSampler } from "../backdrop";
 
-/** Where a word is relative to the current time. @public */
+/** Where a word is relative to the current time. Experimental: may change in a 2.x minor release. @beta */
 export type WordState = "past" | "active" | "future";
 
-/** One word on the current screen, as an effect sees it. @public */
+/** One word on the current screen, as an effect sees it. Experimental: may change in a 2.x minor release. @beta */
 export interface EffectWord {
   caption: Caption;
   /** The drawn text node. Effects may move, scale or recolor it. */
@@ -23,7 +23,7 @@ export interface EffectWord {
   elapsed: number;
 }
 
-/** Everything an effect can see when it runs for one frame. @public */
+/** Everything an effect can see when it runs for one frame. Experimental: may change in a 2.x minor release. @beta */
 export interface EffectContext {
   settings: CaptionsSettings;
   /** `settings.animationOptions`, or `{}`. Each effect documents its keys. */
@@ -68,7 +68,9 @@ export interface EffectContext {
  * An animation. `apply` runs once per frame after layout, on freshly built
  * nodes, so it never has to undo the previous frame.
  *
- * @public
+ * Experimental: may change in a 2.x minor release.
+ *
+ * @beta
  */
 export interface Effect {
   apply(context: EffectContext): void;
@@ -99,7 +101,7 @@ export interface Effect {
   needs?: readonly EffectInput[];
 }
 
-/** An input an effect can ask for in `Effect.needs`. @public */
+/** An input an effect can ask for in `Effect.needs`. Experimental: may change in a 2.x minor release. @beta */
 export type EffectInput = "loudness" | "backdrop";
 
 /**
@@ -107,11 +109,11 @@ export type EffectInput = "loudness" | "backdrop";
  * a word, plates). Give extra `Text` nodes this name so code that reads the
  * words from a layer, such as tests and tools, can skip them.
  *
- * @public
+ * @internal
  */
 export const DECORATION = "decoration";
 
-/** Reads a number from `options`, or `fallback`. */
+/** Reads a number from `options`, or `fallback`. For custom effects. Experimental: may change in a 2.x minor release. @beta */
 export const numberOption = (
   options: Record<string, unknown>,
   key: string,
@@ -124,6 +126,6 @@ export const numberOption = (
 const clamp01 = (value: number) =>
   Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
 
-/** 0–1 progress of a word's entry animation that lasts `durationSec`. */
+/** 0–1 progress of a word's entry animation that lasts `durationSec`. For custom effects. Experimental: may change in a 2.x minor release. @beta */
 export const attack = (word: EffectWord, durationSec: number) =>
   durationSec > 0 ? clamp01(word.elapsed / durationSec) : 1;
