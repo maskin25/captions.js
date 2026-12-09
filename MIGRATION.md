@@ -21,6 +21,29 @@ else below keeps working, or affects only code that used the removed parts.
   `captions.js burn …` becomes `captions-js burn …`. On Windows a command named
   `captions.js` was opened by Windows Script Host instead of Node and did nothing.
 
+- **Removed exports.** `getParagraphs` (Deepgram only): sentences and paragraphs
+  of every format are in `toTrack(input).sentences` / `.paragraphs`.
+  `CaptionsInstance`: use `Captions`, the same type.
+- **Internal helpers left the main entry point.** `getEffect`, `effectFonts`,
+  `effectNeeds`, `getHighlightColor`, `speakersFromTrack`, `detectFormat`,
+  `DECORATION` and `EMOJI_FONT` are now in `captions.js/internal`, which has no
+  compatibility promise and can change in any release. To load the fonts a
+  preset needs before calling `renderFrame` yourself, use the new public
+  `presetFonts(preset)` instead of `effectFonts`.
+- **`style.aplifiedWordColor` is gone from the types.** Use `highlightColor`.
+  Settings saved with the old key still render with it.
+- **`@captionsjs/server`: `normalizeCaptions` and `annotateCaptions` are removed.**
+  Use `toCaptions` and `applyAnnotations` from `captions.js`; `loadCaptions` and
+  `loadAnnotations` (files, URLs, text) stay.
+
+## Experimental in 2.x
+
+Custom effects work on Konva nodes directly, so their API may change in a 2.x
+minor release: `registerEffect`, the `Effect`, `EffectContext`, `EffectWord`,
+`EffectInput` and `WordState` types, `attack` and `numberOption`. Likewise
+`createBackdropSampler`, its `Backdrop…` types and `renderFrame`'s `backdrop`
+option. Presets, `animation` names and `animationOptions` are stable.
+
 ## Deprecated, still working
 
 - **`renderFrame` takes an options object.** The positional form still works and

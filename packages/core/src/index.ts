@@ -40,7 +40,6 @@ export {
   Captions,
   captionsjs,
   type CaptionsOptions,
-  type CaptionsInstance,
 } from "./captions/Captions";
 
 export {
@@ -52,20 +51,15 @@ export {
 /** Effects: one module per animation; add your own with registerEffect. */
 export {
   attack,
-  DECORATION,
-  getEffect,
   numberOption,
+  presetFonts,
   registerEffect,
-  effectFonts,
-  effectNeeds,
-  EMOJI_FONT,
   type Effect,
   type EffectContext,
   type EffectInput,
   type EffectWord,
   type WordState,
 } from "./canvas-captions/effects";
-export { getHighlightColor } from "./canvas-captions/utils";
 export { KEYWORDS, keywordEmphasis } from "./canvas-captions/keywords";
 export { EMOJI_KEYWORDS, emojiFor } from "./canvas-captions/emoji";
 export { measureLoudness } from "./canvas-captions/loudness";
@@ -79,7 +73,6 @@ export {
 
 export {
   toCaptions,
-  getParagraphs,
   type CaptionsInput,
 } from "./captions-adapters";
 
@@ -102,7 +95,6 @@ export type {
 } from "./track/track.types";
 export {
   toTrack,
-  detectFormat,
   fromAssemblyAI,
   fromCaptions,
   fromDeepgram,
@@ -119,7 +111,6 @@ export {
 } from "./track/adapters";
 export {
   trackToCaptions,
-  speakersFromTrack,
   validate,
   type TrackIssue,
   type TrackValidation,

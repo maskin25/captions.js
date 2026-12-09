@@ -1,21 +1,5 @@
-import {
-  createBackdropSampler,
-  effectFonts,
-  effectNeeds,
-  measureLoudness,
-  getPreset,
-  frameScale,
-  renderFrame,
-  resolveSafeArea,
-  type AnnotationIssue,
-  type BackdropFrame,
-  type BackdropSampler,
-  type Caption,
-  type CaptionAnnotations,
-  type CaptionsSettings,
-  type SpeakerStyle,
-  type StylePreset,
-} from "captions.js";
+import { createBackdropSampler, measureLoudness, getPreset, frameScale, renderFrame, resolveSafeArea, type AnnotationIssue, type BackdropFrame, type BackdropSampler, type Caption, type CaptionAnnotations, type CaptionsSettings, type SpeakerStyle, type StylePreset } from "captions.js";
+import { effectFonts, effectNeeds } from "captions.js/internal";
 import Konva from "./skia.js";
 import { FontLibrary } from "skia-canvas";
 

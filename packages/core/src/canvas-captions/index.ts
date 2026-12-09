@@ -301,6 +301,9 @@ export interface RenderFrameOptions {
    * What the video under the captions looks like, for styles that adapt to
    * it (Auto Contrast): see `createBackdropSampler`. The server passes one
    * built from the video; without it those styles use their defaults.
+   * Experimental: may change in a 2.x minor release.
+   *
+   * @beta
    */
   backdrop?: BackdropSampler;
 }

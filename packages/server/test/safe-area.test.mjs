@@ -8,16 +8,8 @@ import assert from "node:assert/strict";
 import Konva from "konva";
 import "../dist/render/skia.js"; // Konva on skia-canvas, CPU only (as in the CLI)
 import { FontLibrary } from "skia-canvas";
-import {
-  SAFE_AREAS,
-  customizePreset,
-  getEffect,
-  getPreset,
-  presetNames,
-  registerEffect,
-  renderFrame,
-  resolveSafeArea,
-} from "captions.js";
+import { SAFE_AREAS, customizePreset, getPreset, presetNames, registerEffect, renderFrame, resolveSafeArea } from "captions.js";
+import { getEffect } from "captions.js/internal";
 import { resolveFontFile } from "../dist/render/fonts.js";
 import { LAYOUT_SAMPLE, layoutScreens } from "./frames.mjs";
 

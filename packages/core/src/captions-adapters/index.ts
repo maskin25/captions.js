@@ -1,12 +1,7 @@
 import type { Caption } from "../entities/captions/captions.types";
-import {
-  DeepgramParagraph,
-  type DeepgramResponse,
-  getParagraphs as getDeepgramParagraphs,
-} from "./deepgram";
+import type { DeepgramResponse } from "./deepgram";
 import { toTrack } from "../track/adapters";
 import { isCaptions } from "../track/adapters/loose";
-import { isDeepgram } from "../track/adapters/deepgram";
 import { trackToCaptions } from "../track/track.helpers";
 import type { CaptionTrack } from "../track/track.types";
 
@@ -29,10 +24,3 @@ export const toCaptions = (input: unknown): Caption[] => {
   return trackToCaptions(toTrack(input));
 };
 
-export const getParagraphs = (input: unknown): DeepgramParagraph[] | null => {
-  if (isDeepgram(input)) {
-    return getDeepgramParagraphs(input);
-  }
-
-  return null;
-};

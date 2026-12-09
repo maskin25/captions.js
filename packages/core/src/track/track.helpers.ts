@@ -302,7 +302,7 @@ export const trackToCaptions = (track: CaptionTrack): Caption[] => {
  * the label; a non-numeric id (e.g. a WebVTT voice) is used when there is
  * no name.
  *
- * @public
+ * @internal
  */
 export const speakersFromTrack = (track: CaptionTrack): SpeakerStyle[] =>
   (track.speakers ?? []).map((s) => {

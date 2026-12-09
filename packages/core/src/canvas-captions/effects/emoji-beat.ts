@@ -5,7 +5,7 @@ import { inkWidth, seeded } from "./measure";
 import { springAt } from "./spring";
 import { DECORATION, numberOption, type Effect } from "./types";
 
-/** Font Emoji Beat draws emoji with, so they look the same everywhere. @public */
+/** Font Emoji Beat draws emoji with, so they look the same everywhere. @internal */
 export const EMOJI_FONT = "Noto Color Emoji";
 
 /**

@@ -12,7 +12,7 @@ import captionsjs, {
   type StylePreset,
   stylePresets,
   toCaptions,
-  getParagraphs,
+  toTrack,
 } from "captions.js";
 import { ChevronsUpDown } from "lucide-react";
 import { Textarea } from "./ui/textarea";
@@ -385,10 +385,13 @@ const Configurator = forwardRef<ConfiguratorHandle, ConfiguratorProps>(
           if (cancelled) return;
 
           const parsed: Caption[] = toCaptions(data);
-          const parsedParagraphs = getParagraphs(data)?.map((paragraph) => ({
+          const parsedParagraphs = toTrack(data).paragraphs?.map((paragraph) => ({
             start: paragraph.start,
             end: paragraph.end,
-            speaker: paragraph.speaker,
+            speaker:
+              paragraph.speaker === undefined || Number.isNaN(Number(paragraph.speaker))
+                ? undefined
+                : Number(paragraph.speaker),
           }));
           const derivedParagraphs = deriveParagraphsFromCaptions(parsed);
 

@@ -66,7 +66,7 @@ export const toTrack = (input: unknown): CaptionTrack => {
 /**
  * Name of the format {@link toTrack} would use for this input, or undefined.
  *
- * @public
+ * @internal
  */
 export const detectFormat = (input: unknown): string | undefined => {
   if (typeof input === "string") {

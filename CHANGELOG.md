@@ -4,8 +4,29 @@
 
 ### captions.js
 
+- **The public API is settled for 2.0.** Each package now has an API report
+  (`etc/*.api.md`), and CI fails when a change to the public API is not
+  recorded there. See [MIGRATION.md](./MIGRATION.md) for the details below.
+- **Removed:** `getParagraphs` (use `toTrack(input).paragraphs`), the
+  `CaptionsInstance` alias, and `style.aplifiedWordColor` from the types (old
+  saved settings still render).
+- **Moved to `captions.js/internal`:** `getEffect`, `effectFonts`,
+  `effectNeeds`, `getHighlightColor`, `speakersFromTrack`, `detectFormat`,
+  `DECORATION`, `EMOJI_FONT`. No compatibility promise there.
+- **Added:** `presetFonts(preset)`, every font family a preset draws with, for
+  loading fonts before calling `renderFrame` yourself.
+- **Experimental:** custom effects (`registerEffect`, the `Effect…` types,
+  `attack`, `numberOption`) and `createBackdropSampler` may change in a 2.x
+  minor release.
 - Overlay: captions on a looping video no longer vanish on the second pass (Firefox). When frame callbacks stop or report the previous pass's time, the overlay follows `currentTime` instead.
 - Overlay: a letterboxed video (`object-fit: contain` or `cover`) gets captions on the picture at its scale, not stretched over the bars.
+
+### @captionsjs/server
+
+- **Removed:** `normalizeCaptions` and `annotateCaptions`. Use `toCaptions` and
+  `applyAnnotations` from `captions.js`; `loadCaptions` and `loadAnnotations`
+  stay.
+- **Added:** the `VideoInfo` type that `probeVideo` returns.
 
 ## captions.js 2.0.0-rc.1 · @captionsjs/server 0.2.0-rc.1 · @captionsjs/react 0.1.0-rc.1 — 2026-11-30
 
