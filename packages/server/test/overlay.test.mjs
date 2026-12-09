@@ -1,22 +1,27 @@
-// Browser overlay: captionsjs() over a playing <video> in headless Chromium.
+// Browser overlay: captionsjs() over a playing <video> in a headless browser.
 // Checks that captions follow playback through requestVideoFrameCallback (at
 // the video's frame times), that edits while paused still redraw, and that
-// disable() stops all work. Needs Chromium, like parity.test.mjs:
-//   node test/overlay.test.mjs
+// disable() stops all work. Runs in Chromium, Firefox or WebKit:
+//   node test/overlay.test.mjs [chromium|firefox|webkit]
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
+
+const engines = { chromium, firefox, webkit };
+const engine = process.argv[2] ?? "chromium";
+if (!engines[engine]) throw new Error(`unknown browser "${engine}": chromium, firefox or webkit`);
+const ok = (message) => console.log(`ok   [${engine}] ${message}`);
 
 const ORIGIN = "http://overlay.test";
 const coreDist = path.dirname(createRequire(import.meta.url).resolve("captions.js"));
 const konvaEntry = createRequire(path.join(coreDist, "index.mjs")).resolve("konva");
 const konvaDir = konvaEntry.slice(0, konvaEntry.lastIndexOf(`${path.sep}konva${path.sep}`) + 7);
 
-// 3 s of 25 fps VP9: Playwright's Chromium has no H.264
+// 3 s of 25 fps VP9: Playwright's Chromium and Firefox have no H.264
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "captionsjs-overlay-"));
 const video = path.join(dir, "clip.webm");
 execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=360x640:d=3:r=25",
@@ -34,11 +39,13 @@ const html = `<!doctype html><html><head>
   import captionsjs, { getPreset } from "captions.js";
   const video = document.getElementById("v");
   const words = ["one", "two", "three", "four", "five", "six"].map((word, i) => ({ word, startTime: i * 0.5, endTime: i * 0.5 + 0.45 }));
-  const times = [];
-  const real = video.requestVideoFrameCallback.bind(video);
-  // record the media times the overlay renders at
+  // count the video frame callbacks the overlay asks for, where there are any
   window.vfcCalls = 0;
-  video.requestVideoFrameCallback = (cb) => real((now, meta) => { window.vfcCalls++; cb(now, meta); });
+  window.hasVfc = typeof video.requestVideoFrameCallback === "function";
+  if (window.hasVfc) {
+    const real = video.requestVideoFrameCallback.bind(video);
+    video.requestVideoFrameCallback = (cb) => real((now, meta) => { window.vfcCalls++; cb(now, meta); });
+  }
   await new Promise((r) => video.readyState >= 1 ? r() : video.addEventListener("loadedmetadata", r, { once: true }));
   window.instance = captionsjs({ video, preset: getPreset("Karaoke"), captions: words });
   window.video = video;
@@ -46,7 +53,7 @@ const html = `<!doctype html><html><head>
   window.ready = true;
 </script></body></html>`;
 
-const browser = await chromium.launch();
+const browser = await engines[engine].launch();
 const page = await browser.newPage();
 page.on("pageerror", (e) => console.error("page error:", e.message));
 await page.route(`${ORIGIN}/**`, (route) => {
@@ -61,14 +68,18 @@ await page.route(`${ORIGIN}/**`, (route) => {
 await page.goto(`${ORIGIN}/`);
 await page.waitForFunction(() => window.ready === true, null, { timeout: 15000 });
 
-// paused at 0: renders once (again when fonts arrive), then stays flat
+// paused at 0: renders once, again when the fonts arrive, then stays flat.
+// Fonts load from Google Fonts at their own pace (later in Firefox), so wait
+// until they are in and the count has not moved for 600 ms.
 const counts = [];
-for (let i = 0; i < 12; i++) {
-  counts.push(await page.evaluate(() => window.instance.getRenderCount()));
+let flatSince = 0;
+for (let i = 0; i < 100 && flatSince < 6; i++) {
+  const { renders, fonts } = await page.evaluate(() => ({ renders: window.instance.getRenderCount(), fonts: document.fonts.status }));
+  flatSince = fonts === "loaded" && renders === counts.at(-1) ? flatSince + 1 : 0;
+  counts.push(renders);
   await page.waitForTimeout(100);
 }
-// fonts load asynchronously and trigger one more render; wait until it settles
-assert.equal(counts.at(-1), counts.at(-4), `still rendering while paused: ${counts.join(" ")}`);
+assert.equal(flatSince, 6, `still rendering while paused: ${counts.join(" ")}`);
 const pausedCount = await page.evaluate(() => window.instance.getRenderCount());
 await page.waitForTimeout(300);
 assert.equal(await page.evaluate(() => window.instance.getRenderCount()), pausedCount, "renders while paused and unchanged");
@@ -76,12 +87,19 @@ assert.equal(await page.evaluate(() => window.instance.getRenderCount()), paused
 // playing: video frames drive the overlay
 await page.evaluate(() => window.video.play());
 await page.waitForTimeout(1500);
-const playing = await page.evaluate(() => ({ renders: window.instance.getRenderCount(), vfc: window.vfcCalls, t: window.video.currentTime }));
-assert.ok(playing.vfc > 10, `requestVideoFrameCallback not used (${playing.vfc} calls)`);
-// at most one render per video frame (25 fps), not one per display frame
-assert.ok(playing.renders - pausedCount <= Math.ceil(playing.t * 25) + 3, `too many renders: ${playing.renders} for ${playing.t.toFixed(2)} s`);
+const playing = await page.evaluate(() => ({ renders: window.instance.getRenderCount(), vfc: window.vfcCalls, hasVfc: window.hasVfc, t: window.video.currentTime }));
+assert.ok(playing.t > 0.5, `the video did not play (${playing.t} s)`);
+if (playing.hasVfc) {
+  assert.ok(playing.vfc > 10, `requestVideoFrameCallback not used (${playing.vfc} calls)`);
+  // at most one render per video frame (25 fps), not one per display frame
+  assert.ok(playing.renders - pausedCount <= Math.ceil(playing.t * 25) + 3, `too many renders: ${playing.renders} for ${playing.t.toFixed(2)} s`);
+}
 assert.ok(playing.renders - pausedCount >= 10, `too few renders while playing: ${playing.renders}`);
-console.log(`ok   playback: ${playing.vfc} video frames, ${playing.renders - pausedCount} renders in ${playing.t.toFixed(2)} s`);
+ok(
+  playing.hasVfc
+    ? `playback: ${playing.vfc} video frames, ${playing.renders - pausedCount} renders in ${playing.t.toFixed(2)} s`
+    : `playback without requestVideoFrameCallback: ${playing.renders - pausedCount} renders in ${playing.t.toFixed(2)} s`,
+);
 
 // paused: an edit still redraws
 await page.evaluate(() => window.video.pause());
@@ -90,19 +108,20 @@ const before = await page.evaluate(() => window.instance.getRenderCount());
 await page.evaluate(() => window.instance.preset(window.getPreset("Focus Box")));
 await page.waitForTimeout(200);
 assert.ok((await page.evaluate(() => window.instance.getRenderCount())) > before, "a preset change while paused did not redraw");
-console.log("ok   paused: an edit redraws");
+ok("paused: an edit redraws");
 
 // disable(): no more renders
 await page.evaluate(() => { window.instance.disable(); window.video.play(); });
 const stopped = await page.evaluate(() => window.instance.getRenderCount());
 await page.waitForTimeout(400);
 assert.equal(await page.evaluate(() => window.instance.getRenderCount()), stopped, "renders after disable()");
-console.log("ok   disable() stops rendering");
+ok("disable() stops rendering");
 
 // a looping video whose frame callbacks go wrong after the first pass, as in
 // Firefox: they stop, or keep the previous pass's time. Captions must still
 // follow playback (they used to vanish until the video was paused).
-for (const fault of ["stop", "stale"]) {
+// Without requestVideoFrameCallback there is nothing to fault: check the loop as it is.
+for (const fault of playing.hasVfc ? ["stop", "stale"] : ["none"]) {
   const result = await page.evaluate(async (fault) => {
     const { default: captionsjs, getPreset } = await import("captions.js");
     const box = document.createElement("div");
@@ -115,10 +134,10 @@ for (const fault of ["stop", "stale"]) {
     box.appendChild(v);
     document.body.appendChild(box);
     await new Promise((r) => (v.readyState >= 1 ? r() : v.addEventListener("loadedmetadata", r, { once: true })));
-    const real = v.requestVideoFrameCallback.bind(v);
     let looped = false;
     v.addEventListener("seeked", () => (looped = true));
-    v.requestVideoFrameCallback = (cb) =>
+    const real = v.requestVideoFrameCallback?.bind(v);
+    if (fault !== "none") v.requestVideoFrameCallback = (cb) =>
       real((now, meta) => {
         if (!looped) return cb(now, meta);
         if (fault === "stale") cb(now, { ...meta, mediaTime: meta.mediaTime + 3 });
@@ -152,7 +171,11 @@ for (const fault of ["stop", "stale"]) {
   assert.equal(blank.length, 0, `${fault}: captions missing on the second pass: ${JSON.stringify(result)}`);
   // they follow playback, not a frozen frame
   assert.ok(result.at(-1).renders - result[0].renders >= 10, `${fault}: captions froze on the second pass: ${JSON.stringify(result)}`);
-  console.log(`ok   looped video, frame callbacks ${fault === "stop" ? "stop" : "report a stale time"}: captions on the second pass`);
+  ok(
+    fault === "none"
+      ? "looped video: captions on the second pass"
+      : `looped video, frame callbacks ${fault === "stop" ? "stop" : "report a stale time"}: captions on the second pass`,
+  );
 }
 
 // letterboxed: a vertical video in a wide box. Captions stay on the picture
@@ -203,8 +226,8 @@ for (const fit of ["contain", "cover"]) {
     // the picture fills the width: 640/360 = 1.78, centered vertically
     assert.ok(Math.abs(result.scale.x - 640 / 360) < 1e-6 && Math.abs(result.pos.y - (360 - 640 * (640 / 360)) / 2) < 1e-6, JSON.stringify(result));
   }
-  console.log(
-    `ok   letterboxed (${fit}): scale ${result.scale.x.toFixed(4)}, offset ${result.pos.x.toFixed(1)},${result.pos.y.toFixed(1)}` +
+  ok(
+    `letterboxed (${fit}): scale ${result.scale.x.toFixed(4)}, offset ${result.pos.x.toFixed(1)},${result.pos.y.toFixed(1)}` +
       (result.ink ? `, captions at ${result.minX.toFixed(0)}–${result.maxX.toFixed(0)} px of 640` : ""),
   );
 }
