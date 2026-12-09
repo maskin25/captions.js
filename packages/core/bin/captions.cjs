@@ -10,7 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const SERVER_PKG = "@captionsjs/server";
-const SERVER_RANGE = "^0.2.0-rc.1";
+const SERVER_RANGE = "^0.2.0-rc.2";
 const args = process.argv.slice(2);
 
 const findLocalServer = () => {
