@@ -49,10 +49,6 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
           # Playwright 1.56 has no build for the runner's Ubuntu 26.04; the 24.04 one runs
           PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
-      - name: Test the browser overlay (playback, edits, letterboxed video)
-        run: pnpm --filter @captionsjs/server test:overlay
-        env:
-          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
       - name: Upload golden-frame diffs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -60,3 +56,31 @@ jobs:
           name: golden-diff-node${{ matrix.node }}
           path: packages/server/test/golden-out/
           if-no-files-found: ignore
+
+  # The overlay in every engine people watch video in: playback, edits while
+  # paused, disable(), a looping video's second pass, letterboxed video.
+  # Ubuntu 24.04, so Playwright can install each browser's system libraries.
+  overlay:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --filter captions.js build
+      - name: Install ${{ matrix.browser }}
+        run: pnpm --filter @captionsjs/server exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Test the overlay in ${{ matrix.browser }}
+        run: pnpm --filter @captionsjs/server test:overlay ${{ matrix.browser }}

@@ -20,6 +20,7 @@
   minor release.
 - Overlay: captions on a looping video no longer vanish on the second pass (Firefox). When frame callbacks stop or report the previous pass's time, the overlay follows `currentTime` instead.
 - Overlay: a letterboxed video (`object-fit: contain` or `cover`) gets captions on the picture at its scale, not stretched over the bars.
+- The browser overlay is now tested in Chromium, Firefox and WebKit on every pull request (playback, edits while paused, a looping video, letterboxed video).
 
 ### @captionsjs/server
 
