@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## captions.js 2.0.0-rc.2 · @captionsjs/server 0.2.0-rc.2 — 2026-12-09
+
+Second release candidate, published with the `next` tag. `@captionsjs/react`
+stays at 0.1.0-rc.1 (unchanged; it works with this release). The public API is
+now what 2.0.0 will ship; see [MIGRATION.md](./MIGRATION.md).
+
 ### captions.js
 
 - **The public API is settled for 2.0.** Each package now has an API report
