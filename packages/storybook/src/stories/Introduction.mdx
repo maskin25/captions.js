@@ -1,0 +1,59 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { presetNames } from "captions.js";
+import { PresetPlayer } from "../presets/PresetPlayer";
+
+<Meta title="Introduction" />
+
+<div style={{ display: "flex", gap: 32, alignItems: "center", flexWrap: "wrap", margin: "8px 0 32px" }}>
+  <div style={{ flex: "1 1 360px" }}>
+    <div style={{ color: "#b794f6", fontWeight: 600, letterSpacing: 1.2, textTransform: "uppercase", fontSize: 12 }}>captions.js Storybook</div>
+    <h1 style={{ margin: "6px 0 12px" }}>Animated captions, same in your preview and your export</h1>
+    <div style={{ marginBottom: 12 }}>
+      captions.js draws word-level animated captions on canvas. The same <code>renderFrame</code> runs as an
+      overlay on a <code>&lt;video&gt;</code> in the browser and frame by frame into FFmpeg in Node, so the
+      preview and the exported mp4 match.
+    </div>
+    <div>
+      Every story here is drawn live by that renderer: {presetNames.length} built-in presets, each on its own
+      page with its font, colors and the code to use it.
+    </div>
+  </div>
+  <PresetPlayer preset="Karaoke" width={225} height={400} footage="rooftop" />
+</div>
+
+## Start here
+
+- **[Gallery](?path=/story/gallery--all-presets)**: every preset at a glance.
+- **Presets** in the sidebar: one page per style. Use **Controls** to pause, scrub through the phrase, change the
+  footage or the frame size.
+- **[API / renderStylePreset](?path=/story/api-renderstylepreset--render-style-preset)**: a preset as a still image.
+
+## Use it
+
+```bash
+npm install captions.js@next konva
+```
+
+```ts
+import captionsjs, { getPreset, toCaptions } from "captions.js";
+
+captionsjs({
+  video: document.querySelector("video")!,
+  preset: getPreset("Karaoke"),
+  captions: toCaptions(transcript), // Whisper, Deepgram, AssemblyAI, ElevenLabs, SRT, VTT…
+});
+```
+
+Or burn them into a video without installing anything:
+
+```bash
+npx captions.js@next burn clip.mp4 clip.json --preset "Focus Box"
+```
+
+## Links
+
+[Website](https://captionsjs.dev) · [Try it on your video](https://captionsjs.dev/try) ·
+[Docs](https://captionsjs.dev/docs) · [API reference](https://captionsjs.dev/docs/api) ·
+[GitHub](https://github.com/maskin25/captions.js) · [npm](https://www.npmjs.com/package/captions.js)
+
+<div style={{ color: "#8f8ba3", fontSize: 13 }}>The people in the background are stills from AI-generated clips.</div>

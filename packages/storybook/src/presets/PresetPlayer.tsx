@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Konva from "konva";
-import { getPreset, preloadGoogleFont, renderFrame, type Caption, type CaptionsSettings } from "captions.js";
-import { effectFonts } from "captions.js/internal";
+import { getPreset, preloadGoogleFont, presetFonts, renderFrame, type Caption, type CaptionsSettings } from "captions.js";
 
 /** The phrase every preset story plays: the one the site's previews use. */
 const PHRASE: Caption[] = (
@@ -50,9 +49,18 @@ export interface PresetPlayerProps {
   playing?: boolean;
   /** Time in seconds shown while not playing. */
   time?: number;
-  /** CSS background behind the captions, standing in for footage. */
-  background?: string;
+  /** Still frame behind the captions (public/footage), or "none" for a plain gradient. */
+  footage?: Footage;
 }
+
+/** Stills from AI-generated talking-head clips, so captions sit on real-looking video. */
+export const FOOTAGE = ["rooftop", "desk", "kitchen", "gym", "car", "classroom", "podcast", "none"] as const;
+export type Footage = (typeof FOOTAGE)[number];
+
+const backgroundFor = (footage: Footage) =>
+  footage === "none"
+    ? "linear-gradient(160deg, #1d2433 0%, #3a3550 55%, #24343a 100%)"
+    : `center / cover no-repeat url(${import.meta.env.BASE_URL}footage/${footage}.jpg), #15161c`;
 
 /**
  * A preset playing the reference phrase, drawn by the same `renderFrame`
@@ -64,7 +72,7 @@ export const PresetPlayer = ({
   height = 640,
   playing = true,
   time = 1.55,
-  background = "linear-gradient(160deg, #1d2433 0%, #3a3550 55%, #24343a 100%)",
+  footage = "rooftop",
 }: PresetPlayerProps) => {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -73,10 +81,7 @@ export const PresetPlayer = ({
   useEffect(() => {
     let cancelled = false;
     setReady(false);
-    Promise.all([
-      preloadGoogleFont(settings.style.font.fontFamily),
-      ...effectFonts(settings).map((family) => preloadGoogleFont(family)),
-    ]).finally(() => !cancelled && setReady(true));
+    Promise.all(presetFonts(settings).map((family) => preloadGoogleFont(family))).finally(() => !cancelled && setReady(true));
     return () => {
       cancelled = true;
     };
@@ -117,7 +122,15 @@ export const PresetPlayer = ({
 
   return (
     <div
-      style={{ width, height, background, borderRadius: 12, overflow: "hidden" }}
+      style={{
+        width,
+        height,
+        background: backgroundFor(footage),
+        borderRadius: 16,
+        overflow: "hidden",
+        boxShadow: "0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06)",
+        flex: "none",
+      }}
       aria-label={`${preset} preset`}
     >
       <div ref={container} />
