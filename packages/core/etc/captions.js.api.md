@@ -9,9 +9,7 @@ import Konva from 'konva';
 // @public
 export interface AnnotationIssue {
     entry: number;
-    // (undocumented)
     kind: "invalid" | "out-of-range" | "shifted" | "not-found" | "manual-wins" | "duplicate";
-    // (undocumented)
     message: string;
 }
 
@@ -21,12 +19,10 @@ export const annotationPrompt: (track: CaptionTrack, options?: {
     language?: string;
 }) => string;
 
-// @public (undocumented)
+// @public
 export interface AnnotationResult {
     applied: number;
-    // (undocumented)
     issues: AnnotationIssue[];
-    // (undocumented)
     track: CaptionTrack;
 }
 
@@ -78,13 +74,9 @@ export const applyAnnotations: (track: CaptionTrack, annotations: CaptionAnnotat
 
 // @public
 export interface AssemblyAITranscript {
-    // (undocumented)
     id?: string;
-    // (undocumented)
     language_code?: string;
-    // (undocumented)
     status?: string;
-    // (undocumented)
     utterances?: {
         speaker?: string | null;
         start: number;
@@ -92,8 +84,6 @@ export interface AssemblyAITranscript {
         text: string;
     }[] | null;
     // Warning: (ae-forgotten-export) The symbol "AssemblyAIWord" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     words?: AssemblyAIWord[] | null;
 }
 
@@ -102,24 +92,17 @@ export const attack: (word: EffectWord, durationSec: number) => number;
 
 // @beta
 export interface BackdropFrame {
-    // (undocumented)
     data: Uint8Array | Uint8ClampedArray;
-    // (undocumented)
     height: number;
     time: number;
-    // (undocumented)
     width: number;
 }
 
 // @beta
 export interface BackdropRect {
-    // (undocumented)
     height: number;
-    // (undocumented)
     width: number;
-    // (undocumented)
     x: number;
-    // (undocumented)
     y: number;
 }
 
@@ -139,32 +122,21 @@ export type BuiltInAnimation = "none" | "bounce" | "underline" | "box" | "pop" |
 export interface Caption {
     emoji?: string;
     emphasis?: number;
-    // (undocumented)
     endTime: number;
-    // (undocumented)
     highlightColor?: string;
     loudness?: number;
-    // (undocumented)
     paragraphEndTime?: number;
-    // (undocumented)
     paragraphStartTime?: number;
-    // (undocumented)
     sentenceEndTime?: number;
-    // (undocumented)
     sentenceStartTime?: number;
-    // (undocumented)
     speaker?: number;
-    // (undocumented)
     startTime: number;
-    // (undocumented)
     word: string;
 }
 
 // @public
 export interface CaptionAnnotations {
-    // (undocumented)
     emphasis: EmphasisAnnotation[];
-    // (undocumented)
     version: 1;
 }
 
@@ -206,17 +178,12 @@ export interface CaptionsSettings {
     autoEmphasis?: boolean | string[];
     emphasisMaxScale?: number;
     expressiveness?: number;
-    // (undocumented)
     lineSpacing?: number | null;
-    // (undocumented)
     linesPerPage: number;
-    // (undocumented)
     position: "auto" | "top" | "middle" | "bottom";
-    // (undocumented)
     positionTopOffset?: number;
     safeArea?: SafeAreaName | SafeAreaInsets;
     speakers?: SpeakerStyle[];
-    // (undocumented)
     style: {
         name: string;
         font: {
@@ -246,13 +213,10 @@ export interface CaptionsSettings {
 // @public
 export interface CaptionTrack {
     events?: TrackEvent_2[];
-    // (undocumented)
     meta?: TrackMeta;
     paragraphs?: TrackSegment[];
     sentences?: TrackSegment[];
-    // (undocumented)
     speakers?: TrackSpeaker[];
-    // (undocumented)
     words: TrackWord[];
 }
 
@@ -265,13 +229,12 @@ export function customizePreset(preset: StylePreset | StylePresetName | (string 
 // Warning: (ae-forgotten-export) The symbol "DeepgramResultPayload" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "DeepgramResponseEnvelope" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public
 export type DeepgramResponse = DeepgramResultPayload | DeepgramResponseEnvelope;
 
 // @beta
 export interface Effect {
     accent?(settings: CaptionsSettings, color: string): CaptionsSettings;
-    // (undocumented)
     apply(context: EffectContext): void;
     fonts?(options: Record<string, unknown>): string[];
     needs?: readonly EffectInput[];
@@ -283,20 +246,16 @@ export interface EffectContext {
     active?: EffectWord;
     areaWidth: number;
     backdrop?: BackdropSampler;
-    // (undocumented)
     frameHeight: number;
     frameWidth: number;
     group: Konva.Group;
-    // (undocumented)
     height: number;
     lines: Konva.Group[];
     options: Record<string, unknown>;
     scale: number;
-    // (undocumented)
     screenEnd: number;
     screenProgress: number;
     screenStart: number;
-    // (undocumented)
     settings: CaptionsSettings;
     time: number;
     width: number;
@@ -308,13 +267,11 @@ export type EffectInput = "loudness" | "backdrop";
 
 // @beta
 export interface EffectWord {
-    // (undocumented)
     caption: Caption;
     elapsed: number;
     index: number;
     line: number;
     progress: number;
-    // (undocumented)
     state: WordState;
     text: Konva.Text;
     trimmed?: Konva.Text | null;
@@ -322,15 +279,10 @@ export interface EffectWord {
 
 // @public
 export interface ElevenLabsTranscript {
-    // (undocumented)
     language_code?: string;
-    // (undocumented)
     language_probability?: number;
-    // (undocumented)
     text?: string;
     // Warning: (ae-forgotten-export) The symbol "ElevenLabsWord" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     words: ElevenLabsWord[];
 }
 
@@ -343,7 +295,7 @@ export const emojiFor: (word: string, keywords?: Readonly<Record<string, string>
 // @public
 export const EMPHASIS_MAX_SCALE = 1.4;
 
-// @public (undocumented)
+// @public
 export interface EmphasisAnnotation {
     index: number;
     reason?: string;
@@ -357,7 +309,7 @@ export type EmphasisSource = "manual" | "annotation" | "audio";
 // @public
 export const frameScale: (height: number) => number;
 
-// @public (undocumented)
+// @public
 export const fromAssemblyAI: (input: AssemblyAITranscript) => CaptionTrack;
 
 // @public
@@ -366,7 +318,7 @@ export const fromCaptions: (captions: Caption[]) => CaptionTrack;
 // @public
 export const fromDeepgram: (input: DeepgramResponse) => CaptionTrack;
 
-// @public (undocumented)
+// @public
 export const fromElevenLabs: (input: ElevenLabsTranscript) => CaptionTrack;
 
 // @public
@@ -375,10 +327,10 @@ export const fromSrt: (input: string) => CaptionTrack;
 // @public
 export const fromVtt: (input: string) => CaptionTrack;
 
-// @public (undocumented)
+// @public
 export const fromWhisper: (input: WhisperVerboseJson) => CaptionTrack;
 
-// @public (undocumented)
+// @public
 export const fromWhisperCpp: (input: WhisperCppJson) => CaptionTrack;
 
 // @public
@@ -399,7 +351,7 @@ export const keywordEmphasis: (word: string, keywords?: readonly string[]) => 1 
 // @public
 export const KEYWORDS: readonly string[];
 
-// @public (undocumented)
+// @public
 export type LoadGoogleFontOptions = {
     weights?: string[];
     text?: string;
@@ -451,7 +403,6 @@ export function renderFrame(captionsSettings: CaptionsSettings, layoutSettings: 
 export interface RenderFrameOptions {
     // @beta
     backdrop?: BackdropSampler;
-    // (undocumented)
     captions: Caption[];
     debug?: boolean;
     layer: Konva.Layer;
@@ -472,13 +423,9 @@ export const SAFE_AREAS: Record<SafeAreaName, SafeAreaInsets>;
 
 // @public
 export interface SafeAreaInsets {
-    // (undocumented)
     bottom: number;
-    // (undocumented)
     left: number;
-    // (undocumented)
     right: number;
-    // (undocumented)
     top: number;
 }
 
@@ -493,7 +440,6 @@ export interface SpeakerStyle {
 
 // @public
 export interface StylePreset {
-    // (undocumented)
     captionsSettings: CaptionsSettings;
     id?: number;
     layoutSettings?: {
@@ -515,81 +461,66 @@ export const toCaptions: (input: unknown) => Caption[];
 // @public
 export const toTrack: (input: unknown) => CaptionTrack;
 
-// @public (undocumented)
+// @public
 interface TrackEvent_2 {
-    // (undocumented)
     end: number;
     label?: string;
-    // (undocumented)
     start: number;
     type: string;
 }
 export { TrackEvent_2 as TrackEvent }
 
-// @public (undocumented)
+// @public
 export interface TrackIssue {
-    // (undocumented)
     kind: "non-finite" | "reversed" | "overlap" | "unsorted" | "empty-text" | "out-of-range" | "unknown-speaker";
-    // (undocumented)
     message: string;
     path: string;
 }
 
-// @public (undocumented)
+// @public
 export interface TrackMeta {
     approximated?: boolean;
     language?: string;
-    // (undocumented)
     source?: TrackSource;
 }
 
-// @public (undocumented)
+// @public
 export interface TrackSegment {
-    // (undocumented)
     end: number;
-    // (undocumented)
     speaker?: string;
-    // (undocumented)
     start: number;
 }
 
 // @public
 export type TrackSource = "captions" | "words" | "deepgram" | "whisper" | "whisper.cpp" | "srt" | "vtt" | "assemblyai" | "elevenlabs" | "track";
 
-// @public (undocumented)
+// @public
 export interface TrackSpeaker {
-    // (undocumented)
     id: string;
-    // (undocumented)
     name?: string;
-    // (undocumented)
     role?: string;
 }
 
 // @public
 export const trackToCaptions: (track: CaptionTrack) => Caption[];
 
-// @public (undocumented)
+// @public
 export interface TrackValidation {
-    // (undocumented)
     issues: TrackIssue[];
     ok: boolean;
 }
 
-// @public (undocumented)
+// @public
 export interface TrackWord {
     approximated?: boolean;
     confidence?: number;
     emphasis?: number;
     emphasisSource?: EmphasisSource;
-    // (undocumented)
     end: number;
     highlightColor?: string;
     lang?: string;
     speaker?: string;
-    // (undocumented)
     start: number;
-    // (undocumented)
     text: string;
 }
 
@@ -598,31 +529,21 @@ export const validate: (track: CaptionTrack) => TrackValidation;
 
 // @public
 export interface WhisperCppJson {
-    // (undocumented)
     result?: {
         language?: string;
     };
     // Warning: (ae-forgotten-export) The symbol "WhisperCppSegment" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     transcription: WhisperCppSegment[];
 }
 
 // @public
 export interface WhisperVerboseJson {
-    // (undocumented)
     duration?: number;
-    // (undocumented)
     language?: string;
     // Warning: (ae-forgotten-export) The symbol "WhisperSegment" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     segments?: WhisperSegment[];
-    // (undocumented)
     text?: string;
     // Warning: (ae-forgotten-export) The symbol "WhisperWord" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     words?: WhisperWord[];
 }
 

@@ -283,6 +283,7 @@ const drawDebugBoundingBox = (
 export interface RenderFrameOptions {
   /** The preset's `captionsSettings` (plus `expressiveness`, `animationOptions`). */
   settings: CaptionsSettings;
+  /** Every word of the video. `renderFrame` picks the screen for `time`. */
   captions: Caption[];
   /** Media time in seconds. */
   time: number;

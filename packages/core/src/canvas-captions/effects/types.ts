@@ -7,6 +7,7 @@ export type WordState = "past" | "active" | "future";
 
 /** One word on the current screen, as an effect sees it. Experimental: may change in a 2.x minor release. @beta */
 export interface EffectWord {
+  /** The word's data: text, times, speaker, emphasis. */
   caption: Caption;
   /** The drawn text node. Effects may move, scale or recolor it. */
   text: Konva.Text;
@@ -16,6 +17,7 @@ export interface EffectWord {
   index: number;
   /** Line on the screen, from 0. */
   line: number;
+  /** Whether the word was spoken, is being spoken, or comes later. */
   state: WordState;
   /** 0–1 through the word's own time: 0 before it starts, 1 after it ends. */
   progress: number;
@@ -25,16 +27,19 @@ export interface EffectWord {
 
 /** Everything an effect can see when it runs for one frame. Experimental: may change in a 2.x minor release. @beta */
 export interface EffectContext {
+  /** The preset's settings. */
   settings: CaptionsSettings;
   /** `settings.animationOptions`, or `{}`. Each effect documents its keys. */
   options: Record<string, unknown>;
   /** The screen: a group holding one group per line. */
   group: Konva.Group;
-  /** Screen size before effects, in px. */
+  /** Screen width before effects, in px. */
   width: number;
+  /** Screen height before effects, in px. */
   height: number;
-  /** Size of the whole frame (the layer), in px. */
+  /** Width of the whole frame (the layer), in px. */
   frameWidth: number;
+  /** Height of the whole frame, in px. */
   frameHeight: number;
   /**
    * Width of the part of the frame captions may use: the frame, or the
@@ -51,8 +56,9 @@ export interface EffectContext {
   screenProgress: number;
   /** Current time in seconds. */
   time: number;
-  /** When the screen's first word starts and its last word ends, in seconds. */
+  /** When the screen's first word starts, in seconds. */
   screenStart: number;
+  /** When the screen's last word ends, in seconds. */
   screenEnd: number;
   /**
    * What the footage under the captions looks like, when the renderer has
@@ -73,6 +79,7 @@ export interface EffectContext {
  * @beta
  */
 export interface Effect {
+  /** Changes the screen's nodes for the current frame. */
   apply(context: EffectContext): void;
   /**
    * Extra space between words this effect needs, in em, for example for a

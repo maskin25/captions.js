@@ -10,8 +10,11 @@
 export interface BackdropFrame {
   /** Media time of the frame in seconds. */
   time: number;
+  /** Width in pixels. */
   width: number;
+  /** Height in pixels. */
   height: number;
+  /** Luma, one byte per pixel, row by row: `width * height` bytes. */
   data: Uint8Array | Uint8ClampedArray;
 }
 
@@ -37,9 +40,13 @@ export interface BackdropStats {
  * @beta
  */
 export interface BackdropRect {
+  /** Left edge, 0–1 of the frame width. */
   x: number;
+  /** Top edge, 0–1 of the frame height. */
   y: number;
+  /** Width, 0–1 of the frame width. */
   width: number;
+  /** Height, 0–1 of the frame height. */
   height: number;
 }
 

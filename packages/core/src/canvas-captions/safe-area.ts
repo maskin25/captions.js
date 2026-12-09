@@ -6,9 +6,13 @@
  * @public
  */
 export interface SafeAreaInsets {
+  /** Covered band at the top, 0–1 of the frame height. */
   top: number;
+  /** Covered band at the bottom, 0–1 of the frame height. */
   bottom: number;
+  /** Covered band on the left, 0–1 of the frame width. */
   left: number;
+  /** Covered band on the right, 0–1 of the frame width. */
   right: number;
 }
 

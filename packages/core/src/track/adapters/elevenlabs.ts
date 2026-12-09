@@ -18,13 +18,22 @@ interface ElevenLabsWord {
  * @public
  */
 export interface ElevenLabsTranscript {
+  /** Detected language, kept in the track's `meta.language`. */
   language_code?: string;
+  /** Confidence in `language_code`, 0–1. Not used. */
   language_probability?: number;
+  /** The whole transcript as text. Not used; words carry the text. */
   text?: string;
+  /** Words, spaces and audio events in time order, with times in seconds. */
   words: ElevenLabsWord[];
 }
 
-/** @public */
+/**
+ * Builds a track from an ElevenLabs speech-to-text response: words,
+ * speakers, and audio events such as laughter.
+ *
+ * @public
+ */
 export const fromElevenLabs = (input: ElevenLabsTranscript): CaptionTrack => {
   const words: TrackWord[] = [];
   const events: TrackEvent[] = [];

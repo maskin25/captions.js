@@ -1,0 +1,10 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/lib.ts"],
+  "excludeInternal": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "emit": "none",
+  "validation": { "notDocumented": true, "invalidLink": true, "notExported": false },
+  "treatValidationWarningsAsErrors": true
+}

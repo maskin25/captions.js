@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Docs: every public export of captions.js, @captionsjs/server and
+  @captionsjs/react, and every field of their types, has a doc comment, which
+  the site's API reference is built from. CI checks it (`docs:check`).
+
 ## captions.js 2.0.0-rc.2 · @captionsjs/server 0.2.0-rc.2 — 2026-12-09
 
 Second release candidate, published with the `next` tag. `@captionsjs/react`

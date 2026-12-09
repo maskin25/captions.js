@@ -70,13 +70,15 @@
     "postpublish": "rm -f README.md",
     "test": "node test/types-smoke.mjs && node test/adapters.test.mjs && node test/annotations.test.mjs",
     "api:check": "api-extractor run",
-    "api:update": "api-extractor run --local"
+    "api:update": "api-extractor run --local",
+    "docs:check": "typedoc"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.60.2",
     "@types/object-hash": "^3.0.6",
     "konva": "^10.0.8",
     "tsup": "^8.0.0",
+    "typedoc": "0.28.20",
     "typescript": "^5.6.3"
   },
   "dependencies": {

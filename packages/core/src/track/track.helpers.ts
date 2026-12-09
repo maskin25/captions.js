@@ -143,8 +143,13 @@ export const finalizeTrack = (track: {
   return result;
 };
 
-/** @public */
+/**
+ * One problem {@link validate} found in a track.
+ *
+ * @public
+ */
 export interface TrackIssue {
+  /** What is wrong: a time that is not a number, end before start, words that overlap or are out of order, a word with no text, a time before 0, or a speaker id that is not in `speakers`. */
   kind:
     | "non-finite"
     | "reversed"
@@ -155,13 +160,19 @@ export interface TrackIssue {
     | "unknown-speaker";
   /** Where the problem is, e.g. `words[3]` or `events[0]`. */
   path: string;
+  /** The problem in words, for logs. */
   message: string;
 }
 
-/** @public */
+/**
+ * Result of {@link validate}.
+ *
+ * @public
+ */
 export interface TrackValidation {
   /** False when any issue would break rendering (non-finite or reversed times, empty text). */
   ok: boolean;
+  /** Every problem found, fatal or not. */
   issues: TrackIssue[];
 }
 

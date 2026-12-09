@@ -13,7 +13,8 @@ import type { Caption } from "../entities/captions/captions.types";
 import type { StylePreset } from "../stylePresets/stylePresets.config";
 
 /**
- * Configuration passed to the captions runtime when binding to a video element.
+ * What {@link captionsjs} and the {@link Captions} constructor take: the video,
+ * the preset and the words.
  *
  * @public
  */
@@ -43,7 +44,9 @@ const STALE_FRAME_MS = 250;
 const MAX_FRAME_DRIFT_S = 0.5;
 
 /**
- * Imperative controller that owns the Konva stage lifecycle for a single video element.
+ * The captions overlay on one video: draws the current words on every video
+ * frame, and takes new captions or a new preset without being re-created.
+ * {@link captionsjs} makes one.
  *
  * @public
  */
@@ -496,10 +499,17 @@ export function videoContentBox(
 }
 
 /**
- * Factory mirroring the legacy default export for ergonomic imports.
+ * Puts animated captions over a video and returns the overlay. Also the
+ * default export.
  *
- * @param options - Same options accepted by the {@link Captions} constructor.
- * @returns New controller instance.
+ * ```ts
+ * const overlay = captionsjs({ video, preset: getPreset("Karaoke"), captions });
+ * overlay.captions(edited); // update live
+ * overlay.destroy();
+ * ```
+ *
+ * @param options - The video, the preset and the words.
+ * @returns The overlay; call `destroy()` to remove it.
  */
 export function captionsjs(options: CaptionsOptions) {
   return new Captions(options);

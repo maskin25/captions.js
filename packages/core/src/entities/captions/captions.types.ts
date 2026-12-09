@@ -13,25 +13,43 @@ export const EMPHASIS_MAX_SCALE = 1.4;
  * @public
  */
 export interface CaptionsSettings {
+  /** Look of the text: font, colors and the preset's name. */
   style: {
+    /** Preset name, e.g. "Karaoke". `getPreset` looks presets up by it. */
     name: string;
+    /** Font and text outline. Sizes are px on a `REFERENCE_HEIGHT` (480 px) tall frame. */
     font: {
+      /** Google Fonts family, e.g. "Rubik". Load it before drawing (`preloadGoogleFont`). */
       fontFamily: string;
+      /** Font size in px on a 480 px tall frame; scaled with the frame (`frameScale`). */
       fontSize: number;
+      /** Weight name, mapped to the font's 100–900 weights. */
       fontWeight: "thin" | "light" | "regular" | "medium" | "bold" | "black";
+      /** Color of words that are not the active word, e.g. "#FFFFFFFF". */
       fontColor: string;
+      /** Draw words in uppercase. The caption data keeps its case. */
       fontCapitalize: boolean;
+      /** Italic style. */
       italic: boolean;
+      /** Underline every word. Not the `"underline"` animation, which underlines the active word. */
       underline: boolean;
+      /** Outline color. */
       fontStrokeColor: string;
+      /** Outline width in tenths of a px on a 480 px tall frame (60 is a 6 px stroke). 0: none. */
       fontStrokeWidth: number;
+      /** Drop shadow under the text. Unset: none. */
       shadow?: {
+        /** Shadow color. */
         fontShadowColor: string;
+        /** Blur radius in px on a 480 px tall frame. */
         fontShadowBlur: number;
+        /** Horizontal offset in px on a 480 px tall frame. */
         fontShadowOffsetX: number;
+        /** Vertical offset in px on a 480 px tall frame. */
         fontShadowOffsetY: number;
       };
     };
+    /** URL of a still that shows the preset, for preset pickers. Not read by the renderer. */
     verticalCoverImg?: string;
     /**
      * Color of the active (spoken) word. A per-word `Caption.highlightColor`
@@ -43,6 +61,10 @@ export interface CaptionsSettings {
      * while they are not the active word. Unset: emphasis changes size only.
      */
     emphasisColor?: string;
+    /**
+     * Color of boxes and plates behind words, in the styles that draw them
+     * (Focus Box, Pill, Sticker Tape, Auto Contrast, …).
+     */
     backgroundColor: string;
   };
   /**
@@ -64,9 +86,20 @@ export interface CaptionsSettings {
    * `keywordEmphasis`. Unset or `false`: only the data's emphasis is used.
    */
   autoEmphasis?: boolean | string[];
+  /** Most lines on one screen. A screen also ends at a sentence, a speaker change or a pause. */
   linesPerPage: number;
+  /** Gap between lines in px on a 480 px tall frame. Default 4. */
   lineSpacing?: number | null;
+  /**
+   * Where the captions sit: near the `"top"`, in the `"middle"`, or near the
+   * `"bottom"` of the frame (or of the safe area, if set). `"auto"` places
+   * them like `"bottom"`.
+   */
   position: "auto" | "top" | "middle" | "bottom";
+  /**
+   * Moves the captions from their `position`, in px on a 480 px tall frame:
+   * down from the top, up from the bottom, down from the middle. Default 0.
+   */
   positionTopOffset?: number;
   /**
    * Keeps captions clear of a platform's interface: `"tiktok"`, `"reels"`,
@@ -144,19 +177,29 @@ export type BuiltInAnimation =
   | "auto-contrast";
 
 /**
- * Single timed word/segment that will be highlighted as audio plays.
+ * One timed word: what the overlay and the renderer draw. `toCaptions` makes
+ * these from any supported transcript.
  *
  * @public
  */
 export interface Caption {
+  /** The word as drawn, punctuation included. */
   word: string;
+  /** When the word starts, in seconds from the start of the video. */
   startTime: number;
+  /** When the word ends, in seconds. */
   endTime: number;
+  /** Color of this word while it is spoken; wins over the preset's and the speaker's color. */
   highlightColor?: string;
+  /** Start of the sentence the word is in, in seconds. Screens end at sentence ends. */
   sentenceStartTime?: number;
+  /** End of the sentence the word is in, in seconds. */
   sentenceEndTime?: number;
+  /** Start of the paragraph the word is in, in seconds. */
   paragraphStartTime?: number;
+  /** End of the paragraph the word is in, in seconds. */
   paragraphEndTime?: number;
+  /** Who says the word: 0 is the first speaker. Indexes {@link CaptionsSettings.speakers}. */
   speaker?: number;
   /**
    * How strongly to stress the word, 0–1. Drawn larger as the preset's

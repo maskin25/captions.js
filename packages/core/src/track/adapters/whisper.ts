@@ -30,10 +30,15 @@ export interface WhisperSegment {
  * @public
  */
 export interface WhisperVerboseJson {
+  /** The whole transcript as text. Not used; words carry the text. */
   text?: string;
+  /** Detected language, kept in the track's `meta.language`. */
   language?: string;
+  /** Length of the audio in seconds. Not used. */
   duration?: number;
+  /** Segments, each with its own `words` when word timestamps were requested. They become sentences. */
   segments?: WhisperSegment[];
+  /** Words at the top level, as the OpenAI API returns them with `timestamp_granularities[]=word`. */
   words?: WhisperWord[];
 }
 
@@ -85,7 +90,13 @@ const fillMissingTimes = (
   return out;
 };
 
-/** @public */
+/**
+ * Builds a track from Whisper JSON: OpenAI `verbose_json` with word
+ * timestamps, the `whisper` CLI's JSON, faster-whisper or WhisperX. Segments
+ * become sentences; WhisperX speakers are kept.
+ *
+ * @public
+ */
 export const fromWhisper = (input: WhisperVerboseJson): CaptionTrack => {
   const segments = input.segments ?? [];
   const sentences: TrackSegment[] = [];

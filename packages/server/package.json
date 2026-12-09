@@ -54,7 +54,8 @@
     "test:parity": "node test/parity.test.mjs",
     "test:overlay": "node test/overlay.test.mjs",
     "api:check": "api-extractor run",
-    "api:update": "api-extractor run --local"
+    "api:update": "api-extractor run --local",
+    "docs:check": "typedoc"
   },
   "dependencies": {
     "captions.js": "workspace:^",
@@ -71,6 +72,7 @@
     "playwright": "1.56.1",
     "rimraf": "^5.0.5",
     "tsx": "^4.7.1",
+    "typedoc": "0.28.20",
     "typescript": "^5.3.3"
   },
   "publishConfig": {

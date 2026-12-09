@@ -1,11 +1,11 @@
-/** Collection of Google Fonts that captions.js knows how to load on demand. */
+// Collection of Google Fonts that captions.js knows how to load on demand.
 export { googleFontsList } from "./fonts/googleFonts.config";
 export {
   preloadGoogleFont,
   type LoadGoogleFontOptions,
 } from "./fonts/googleFonts.helpers";
 
-/** Predefined caption appearance presets and their strong typings. */
+// Predefined caption appearance presets and their strong typings.
 export {
   type StylePreset,
   stylePresets,
@@ -18,7 +18,7 @@ export {
   type PresetCustomization,
 } from "./stylePresets/customize";
 
-/** Platform safe areas: where TikTok, Reels and Shorts cover the video. */
+// Platform safe areas: where TikTok, Reels and Shorts cover the video.
 export {
   SAFE_AREAS,
   resolveSafeArea,
@@ -27,15 +27,15 @@ export {
 } from "./canvas-captions/safe-area";
 
 
-/** Frame height presets are written for, and the scale for other sizes. */
+// Frame height presets are written for, and the scale for other sizes.
 export { REFERENCE_HEIGHT, frameScale } from "./canvas-captions/reference";
 
-/** Strong typing for caption entries (word timing, styling etc). */
+// Strong typing for caption entries (word timing, styling etc).
 export type { Caption } from "./entities/captions/captions.types";
 
 import { captionsjs } from "./captions/Captions";
 
-/** Public captions engine along with the convenience factory + typings. */
+// Public captions engine along with the convenience factory + typings.
 export {
   Captions,
   captionsjs,
@@ -48,7 +48,7 @@ export {
   type RenderFrameOptions,
 } from "./canvas-captions";
 
-/** Effects: one module per animation; add your own with registerEffect. */
+// Effects: one module per animation; add your own with registerEffect.
 export {
   attack,
   numberOption,
@@ -82,7 +82,7 @@ export type {
   SpeakerStyle,
 } from "./entities/captions/captions.types";
 
-/** Normalized caption track, its input adapters and validation. */
+// Normalized caption track, its input adapters and validation.
 export type {
   CaptionTrack,
   TrackWord,
@@ -115,7 +115,7 @@ export {
   type TrackIssue,
   type TrackValidation,
 } from "./track/track.helpers";
-/** Emphasis annotations (e.g. written by an LLM): prompt, parse, apply. */
+// Emphasis annotations (e.g. written by an LLM): prompt, parse, apply.
 export {
   ANNOTATIONS_SCHEMA,
   annotationPrompt,
@@ -129,5 +129,5 @@ export {
 export { EMPHASIS_MAX_SCALE } from "./entities/captions/captions.types";
 export type { DeepgramResponse } from "./captions-adapters/deepgram";
 
-/** Default export is the `captionsjs()` factory for ergonomic imports. */
+// Default export is the `captionsjs()` factory for ergonomic imports.
 export default captionsjs;

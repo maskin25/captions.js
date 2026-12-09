@@ -16,14 +16,33 @@ interface AssemblyAIWord {
  * @public
  */
 export interface AssemblyAITranscript {
+  /** Transcript id. Not used. */
   id?: string;
+  /** Job status, e.g. "completed". Not used. */
   status?: string;
+  /** Detected or requested language, kept in the track's `meta.language`. */
   language_code?: string;
+  /** Every word with its times in ms, confidence and speaker. */
   words?: AssemblyAIWord[] | null;
-  utterances?: { speaker?: string | null; start: number; end: number; text: string }[] | null;
+  /** Speaker turns, with `speaker_labels: true`. They become paragraphs. */
+  utterances?: {
+    /** Speaker label, e.g. "A". */
+    speaker?: string | null;
+    /** Start in ms. */
+    start: number;
+    /** End in ms. */
+    end: number;
+    /** Text of the turn. */
+    text: string;
+  }[] | null;
 }
 
-/** @public */
+/**
+ * Builds a track from an AssemblyAI transcript: words, speakers, and
+ * utterances as paragraphs.
+ *
+ * @public
+ */
 export const fromAssemblyAI = (input: AssemblyAITranscript): CaptionTrack => {
   const words: TrackWord[] = [];
   const events: TrackEvent[] = [];
