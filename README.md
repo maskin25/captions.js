@@ -319,6 +319,13 @@ say where theirs goes with `accent(settings, color)`. A new font has to be
 available where you render: loaded in the page (`preloadGoogleFont`), or
 found by the server.
 
+From the command line, `--accent`, `--text-color` and `--font` do the same
+(`--font` takes an optional weight after a colon):
+
+```bash
+npx captions.js burn talk.mp4 words.json -p karaoke --accent "#FF5A1F" --font Inter:black
+```
+
 ## Emphasis
 
 Any word can carry `emphasis` from 0 to 1, and a preset's `expressiveness`

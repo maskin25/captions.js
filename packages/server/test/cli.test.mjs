@@ -118,6 +118,33 @@ for (const bad of ["snapchat", "0.5,0.6,0,0", "1,2,3"]) {
   assert.match(res.stderr, /--safe-area/);
 }
 console.log(`ok   --safe-area moves captions above the platform's interface (lowest row ${plain} → ${shorts})`);
+// --accent, --text-color, --font: customizePreset from the command line
+{
+  const custom = (args) => {
+    const out = path.join(dir, `custom-${args.join("_").replace(/[^a-z0-9]/gi, "")}.mp4`);
+    const res = spawnSync(process.execPath, [cli, "burn", input, words, "-q", "-p", "karaoke", "-o", out, ...args], { encoding: "utf8" });
+    assert.equal(res.status, 0, res.stderr);
+    return frameAt(out, 1.2);
+  };
+  const base = custom([]);
+  const diff = (frame) => frame.reduce((n, v, i) => n + (Math.abs(v - base[i]) > 40 ? 1 : 0), 0);
+  // "world" is spoken at 1.2 s: a dark accent shows on it
+  const accented = diff(custom(["--accent", "#101010"]));
+  const recolored = diff(custom(["--text-color", "#101010"]));
+  const refont = diff(custom(["--font", "Playfair Display:bold"]));
+  assert.ok(accented > 200, `--accent did not change the spoken word (changed px: ${accented})`);
+  assert.ok(recolored > 200, `--text-color did not change the other words (changed px: ${recolored})`);
+  assert.ok(refont > 200, `--font did not change the font (changed px: ${refont})`);
+  for (const bad of [["--accent", "red"], ["--text-color", "#12"], ["--font", "Inter:heavy"], ["--font", ":bold"]]) {
+    const res = spawnSync(process.execPath, [cli, "burn", input, words, ...bad], { encoding: "utf8" });
+    assert.equal(res.status, 1, `${bad.join(" ")} should fail`);
+    assert.match(res.stderr, new RegExp(bad[0]));
+  }
+  console.log(`ok   --accent, --text-color, --font (${accented}, ${recolored}, ${refont} px differ)`);
+}
+assert.equal(spawnSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).stdout.trim(),
+  JSON.parse(fs.readFileSync(path.resolve(path.dirname(cli), "../package.json"), "utf8")).version);
+console.log("ok   --version prints the package version");
 // the Docker entrypoint is the CLI: no arguments prints help, no server starts
 const entry = path.resolve(path.dirname(cli), "index.js");
 const bare = spawnSync(process.execPath, [entry], { encoding: "utf8", timeout: 20000 });

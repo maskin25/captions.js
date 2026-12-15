@@ -2,7 +2,17 @@
 import { parseArgs } from "node:util";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { annotationPrompt, presetNames, resolveSafeArea, toTrack, type SafeAreaInsets, type SafeAreaName } from "captions.js";
+import {
+  annotationPrompt,
+  customizePreset,
+  getPreset,
+  presetNames,
+  resolveSafeArea,
+  toTrack,
+  type PresetCustomization,
+  type SafeAreaInsets,
+  type SafeAreaName,
+} from "captions.js";
 import { burnCaptions } from "./render/burnCaptions.js";
 import { loadCaptions } from "./render/loadCaptions.js";
 
@@ -20,6 +30,14 @@ Usage
 Options for burn
   -p, --preset <name>    Style preset (default: Karaoke). See \`presets\`.
   -o, --output <file>    Output file (default: <video>.captions.mp4)
+      --accent <color>   The preset's accent color, e.g. "#FF5A1F": the spoken
+                         word in most presets, the box or plate in others
+      --text-color <color>
+                         Color of the other words
+      --font <family[:weight]>
+                         A Google Fonts family (or one in --fonts-dir), e.g.
+                         "Inter" or "Inter:black". Weights: thin, light,
+                         regular, medium, bold, black
       --fps <n>          Overlay frame rate (default: source fps)
       --fonts-dir <dir>  Local folder with TTF fonts (default: download from Google Fonts)
       --crf <n>          x264 quality, lower is better (default: 20)
@@ -55,9 +73,13 @@ serve
 Example
   npx captions.js burn talk.mp4 words.json --preset "Focus Box"
   npx captions.js burn talk.mp4 talk.srt
+  npx captions.js burn talk.mp4 words.json -p karaoke --accent "#FF5A1F" --font Inter:black
   npx captions.js prompt words.json > prompt.txt     # send to your LLM
   npx captions.js burn talk.mp4 words.json -a reply.json -e 0.7
 `;
+
+const HEX_COLOR = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const FONT_WEIGHTS = ["thin", "light", "regular", "medium", "bold", "black"] as const;
 
 const fail = (message: string): never => {
   process.stderr.write(`error: ${message}\n`);
@@ -83,7 +105,7 @@ const checkFfmpeg = () => {
 const parseSpeakers = (list: string) =>
   list.split(",").map((entry) => {
     const [label, color] = entry.split(":").map((part) => part.trim());
-    if (color !== undefined && !/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) {
+    if (color !== undefined && !HEX_COLOR.test(color)) {
       fail(`--speakers: "${color}" is not a hex color like #FFD43B`);
     }
     return { ...(label ? { label } : {}), ...(color ? { color } : {}) };
@@ -106,6 +128,33 @@ const parseSafeArea = (value: string): SafeAreaName | SafeAreaInsets => {
   return safeArea;
 };
 
+/** --accent, --text-color and --font → customizePreset() changes, or undefined for none. */
+const parseCustomization = (values: {
+  accent?: string;
+  "text-color"?: string;
+  font?: string;
+}): PresetCustomization | undefined => {
+  const changes: PresetCustomization = {};
+  for (const [flag, key] of [
+    ["accent", "accent"],
+    ["text-color", "textColor"],
+  ] as const) {
+    const color = values[flag]?.trim();
+    if (color === undefined) continue;
+    if (!HEX_COLOR.test(color)) fail(`--${flag}: "${color}" is not a hex color like #FF5A1F`);
+    changes[key] = color;
+  }
+  if (values.font !== undefined) {
+    const [family, weight] = values.font.split(":").map((part) => part.trim());
+    if (!family) fail(`--font: give a font family, e.g. "Inter" or "Inter:bold"`);
+    if (weight === undefined) changes.font = family;
+    else if ((FONT_WEIGHTS as readonly string[]).includes(weight.toLowerCase())) {
+      changes.font = { fontFamily: family, fontWeight: weight.toLowerCase() as (typeof FONT_WEIGHTS)[number] };
+    } else fail(`--font: weight "${weight}" is not one of ${FONT_WEIGHTS.join(", ")}`);
+  }
+  return Object.keys(changes).length ? changes : undefined;
+};
+
 const burn = async (argv: string[]) => {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -113,6 +162,9 @@ const burn = async (argv: string[]) => {
     options: {
       preset: { type: "string", short: "p" },
       output: { type: "string", short: "o" },
+      accent: { type: "string" },
+      "text-color": { type: "string" },
+      font: { type: "string" },
       fps: { type: "string" },
       "fonts-dir": { type: "string" },
       crf: { type: "string" },
@@ -129,6 +181,15 @@ const burn = async (argv: string[]) => {
   const [video, captions] = positionals;
   if (!video || !captions) fail("burn needs <video> and <transcript>. Run with --help.");
   const safeArea = values["safe-area"] !== undefined ? parseSafeArea(values["safe-area"]) : undefined;
+  const customization = parseCustomization(values);
+  let preset: Parameters<typeof burnCaptions>[0]["preset"] = values.preset;
+  if (customization) {
+    try {
+      preset = customizePreset(getPreset(values.preset || "Karaoke"), customization);
+    } catch (error) {
+      fail((error as Error).message.replace(/^captions\.js: /, ""));
+    }
+  }
   checkFfmpeg();
 
   let expressiveness: number | undefined;
@@ -146,7 +207,7 @@ const burn = async (argv: string[]) => {
   const result = await burnCaptions({
     video,
     captions,
-    preset: values.preset,
+    preset,
     output: values.output,
     fps: values.fps ? Number(values.fps) : undefined,
     crf: values.crf ? Number(values.crf) : undefined,
