@@ -1,0 +1,20 @@
+{
+  "name": "example-browser-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vite build && node test.mjs"
+  },
+  "dependencies": {
+    "captions.js": "workspace:*",
+    "konva": "^10.0.8"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "typescript": "^5.6.3",
+    "vite": "^7.2.2"
+  }
+}

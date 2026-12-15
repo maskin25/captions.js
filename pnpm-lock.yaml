@@ -12,6 +12,41 @@ importers:
         specifier: ^5.6.3
         version: 5.9.3
 
+  examples/browser-vite:
+    dependencies:
+      captions.js:
+        specifier: workspace:*
+        version: link:../../packages/core
+      konva:
+        specifier: ^10.0.8
+        version: 10.0.8
+    devDependencies:
+      playwright:
+        specifier: 1.56.1
+        version: 1.56.1
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+      vite:
+        specifier: ^7.2.2
+        version: 7.2.2(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.30.2)(tsx@4.20.6)(yaml@2.9.1)
+
+  examples/node-burn:
+    dependencies:
+      '@captionsjs/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      captions.js:
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@types/node':
+        specifier: ^24.10.0
+        version: 24.10.0
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
   examples/react-next:
     dependencies:
       '@captionsjs/react':
@@ -85,6 +120,31 @@ importers:
       vite:
         specifier: ^7.2.2
         version: 7.2.2(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.30.2)(tsx@4.20.6)(yaml@2.9.1)
+
+  examples/render-service:
+    devDependencies:
+      '@captionsjs/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+      '@types/node':
+        specifier: ^24.10.0
+        version: 24.10.0
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
+  examples/whisper-to-video:
+    dependencies:
+      '@captionsjs/server':
+        specifier: workspace:*
+        version: link:../../packages/server
+    devDependencies:
+      '@types/node':
+        specifier: ^24.10.0
+        version: 24.10.0
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
 
   packages/configurator:
     dependencies:

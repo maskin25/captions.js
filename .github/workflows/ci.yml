@@ -50,10 +50,16 @@ jobs:
           pnpm --filter @captionsjs/react exec playwright install chromium
           pnpm --filter example-react-vite test
           pnpm --filter example-react-next test
+          pnpm --filter example-browser-vite test
         env:
           NEXT_TELEMETRY_DISABLED: 1
           # Playwright 1.56 has no build for the runner's Ubuntu 26.04; the 24.04 one runs
           PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+      - name: Test Node examples (burn script, Whisper to video, render service client)
+        run: |
+          pnpm --filter example-node-burn test
+          pnpm --filter example-whisper-to-video test
+          pnpm --filter example-render-service test
       - name: Upload golden-frame diffs
         if: failure()
         uses: actions/upload-artifact@v4

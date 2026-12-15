@@ -200,6 +200,18 @@ font the preset draws with first (`presetFonts(preset)` lists them, effect fonts
 included), then see
 [`packages/server/src/render/burnCaptions.ts`](./packages/server/src/render/burnCaptions.ts).
 
+## Examples
+
+Runnable projects in [examples/](./examples), each tested in CI:
+
+| Example | What it shows |
+| --- | --- |
+| [browser-vite](./examples/browser-vite) | The overlay on a `<video>` without a framework: style picker, accent color, on/off |
+| [react-vite](./examples/react-vite), [react-next](./examples/react-next) | `<Captions>` in Vite and in the Next.js App Router |
+| [node-burn](./examples/node-burn) | `burnCaptions` from a script, with a brand preset and a safe area |
+| [whisper-to-video](./examples/whisper-to-video) | Transcribe with OpenAI's Whisper API, then burn: video in, captioned video out |
+| [render-service](./examples/render-service) | The Docker HTTP service with `docker compose`, and a client for `POST /render` |
+
 ## Captions input
 
 A caption is one timed word:

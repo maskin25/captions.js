@@ -1,0 +1,16 @@
+{
+  "name": "example-whisper-to-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node caption.mjs",
+    "test": "tsc && node test.mjs"
+  },
+  "dependencies": {
+    "@captionsjs/server": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.6.3"
+  }
+}
