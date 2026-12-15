@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Added:** CLI `--accent`, `--text-color` and `--font <family[:weight]>` on
+  `burn`, the command-line side of `customizePreset`:
+  `npx captions.js burn talk.mp4 words.json --accent "#FF5A1F" --font Inter:black`.
+
 - Docs: every public export of captions.js, @captionsjs/server and
   @captionsjs/react, and every field of their types, has a doc comment, which
   the site's API reference is built from. CI checks it (`docs:check`).
