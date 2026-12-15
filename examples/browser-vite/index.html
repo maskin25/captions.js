@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>captions.js in the browser</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; }
+      .player { width: 360px; height: 640px; }
+      .controls { display: flex; gap: 12px; align-items: center; margin-top: 12px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div class="player">
+      <video id="video" src="/sample.webm" controls playsinline width="360" height="640"></video>
+    </div>
+    <div class="controls">
+      <select id="style" aria-label="Style"></select>
+      <input id="accent" type="color" aria-label="Accent color" value="#ff5a1f" />
+      <label><input id="custom" type="checkbox" /> Use accent</label>
+      <button id="toggle">Hide captions</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

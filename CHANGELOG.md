@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Examples: [browser-vite](./examples/browser-vite) (the overlay without a
+  framework), [node-burn](./examples/node-burn) (`burnCaptions` from a script),
+  [whisper-to-video](./examples/whisper-to-video) (OpenAI transcription, then
+  burn) and [render-service](./examples/render-service) (the Docker HTTP
+  service with a client), all tested in CI. They share a sample clip and its
+  Whisper transcript in `examples/media`.
+
 - **Added:** CLI `--accent`, `--text-color` and `--font <family[:weight]>` on
   `burn`, the command-line side of `customizePreset`:
   `npx captions.js burn talk.mp4 words.json --accent "#FF5A1F" --font Inter:black`.

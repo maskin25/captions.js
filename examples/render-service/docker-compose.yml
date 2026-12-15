@@ -1,0 +1,22 @@
+# The captions.js render service, and a static file server standing in for
+# wherever your videos live (S3, a CDN, your app). The render service fetches
+# the video by URL, so here it reads http://media/sample.mp4 from inside the
+# compose network.
+services:
+  captions:
+    image: maskin25/captions.js-render:0.2.0-rc.2
+    command: ["serve"]
+    ports:
+      - "4000:4000"
+    environment:
+      # renders at once; more requests get 503 with Retry-After
+      MAX_CONCURRENT_RENDERS: "2"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      retries: 10
+
+  media:
+    image: nginx:1.29-alpine
+    volumes:
+      - ../media:/usr/share/nginx/html:ro
