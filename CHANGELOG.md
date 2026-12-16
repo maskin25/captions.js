@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## captions.js 2.0.0-rc.3 · @captionsjs/server 0.2.0-rc.3 · @captionsjs/react 0.1.0-rc.2 — 2026-12-16
+
+Third release candidate, published with the `next` tag. No API changes since
+rc.2: the CLI gains customization flags, and every export now has a doc
+comment in its type definitions.
+
 - Benchmark: `pnpm --filter @captionsjs/server bench` times `burnCaptions`
   against a plain FFmpeg re-encode at 720p, 1080p and 4K, and how fast each
   preset draws. Results and method in
