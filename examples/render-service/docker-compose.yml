@@ -4,7 +4,7 @@
 # compose network.
 services:
   captions:
-    image: maskin25/captions.js-render:0.2.0-rc.2
+    image: maskin25/captions.js-render:0.2.0-rc.3
     command: ["serve"]
     ports:
       - "4000:4000"
