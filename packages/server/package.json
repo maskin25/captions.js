@@ -55,7 +55,8 @@
     "test:overlay": "node test/overlay.test.mjs",
     "api:check": "api-extractor run",
     "api:update": "api-extractor run --local",
-    "docs:check": "typedoc"
+    "docs:check": "typedoc",
+    "bench": "node bench/bench.mjs"
   },
   "dependencies": {
     "captions.js": "workspace:^",
