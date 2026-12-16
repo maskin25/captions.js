@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Benchmark: `pnpm --filter @captionsjs/server bench` times `burnCaptions`
+  against a plain FFmpeg re-encode at 720p, 1080p and 4K, and how fast each
+  preset draws. Results and method in
+  [packages/server/bench](./packages/server/bench). A 12 s 1080p short burns
+  in 1.3 s with Karaoke on an i5-14600K.
+
 - Examples: [browser-vite](./examples/browser-vite) (the overlay without a
   framework), [node-burn](./examples/node-burn) (`burnCaptions` from a script),
   [whisper-to-video](./examples/whisper-to-video) (OpenAI transcription, then

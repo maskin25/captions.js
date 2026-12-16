@@ -60,6 +60,8 @@ jobs:
           pnpm --filter example-node-burn test
           pnpm --filter example-whisper-to-video test
           pnpm --filter example-render-service test
+      - name: Benchmark script runs (a tiny run; timings on CI runners mean little)
+        run: pnpm --filter @captionsjs/server bench --runs 1 --sizes 480 --duration 3 --draw-frames 10
       - name: Upload golden-frame diffs
         if: failure()
         uses: actions/upload-artifact@v4

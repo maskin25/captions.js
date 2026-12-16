@@ -56,6 +56,18 @@ const { output } = await burnCaptions({
 Font size follows the browser overlay rule (`videoHeight / 480`), so what you tune in
 the preview is what you get in the file. Pass `scale` to override.
 
+## Speed
+
+On a desktop CPU (i5-14600K), a 12 s vertical clip burns in:
+
+| Preset | 720p | 1080p | 4K |
+| --- | ---: | ---: | ---: |
+| Karaoke | 0.7 s | 1.3 s | 4.4 s |
+| Neon Bloom (one of the slowest) | 1.6 s | 2.8 s | 8.2 s |
+| Plain FFmpeg re-encode, for scale | 0.2 s | 0.3 s | 0.8 s |
+
+Method, every preset and how to run it yourself: [bench/README.md](./bench/README.md).
+
 ## Docker
 
 Multi-arch image (`linux/amd64`, `linux/arm64`) with FFmpeg and all preset fonts baked in —

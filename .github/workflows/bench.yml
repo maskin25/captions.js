@@ -1,0 +1,42 @@
+name: Benchmark
+
+# Run by hand: Actions → Benchmark → Run workflow. Shared runners are slower
+# and noisier than a desktop, so compare runs with each other, not with
+# packages/server/bench/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: Extra arguments for bench.mjs
+        default: ""
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: |
+          pnpm --filter captions.js build
+          pnpm --filter @captionsjs/server build
+      - name: Benchmark
+        working-directory: packages/server
+        env:
+          ARGS: ${{ inputs.args }}
+        run: |
+          node bench/bench.mjs --json bench-results.json $ARGS | tee bench-results.md
+          cat bench-results.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: packages/server/bench-results.*

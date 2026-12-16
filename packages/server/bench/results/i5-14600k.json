@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-16T15:17:38.647Z",
+  "duration": 12,
+  "fps": 30,
+  "runs": 3,
+  "x264": {
+    "preset": "veryfast",
+    "crf": 20
+  },
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-14600K",
+    "cores": 20,
+    "memoryGb": 31,
+    "os": "Linux 7.0.0-48-generic x64",
+    "node": "v24.21.0",
+    "ffmpeg": "8.0.1-3ubuntu2",
+    "serverVersion": "0.2.0-rc.2"
+  },
+  "burn": [
+    {
+      "size": "720p",
+      "preset": "(plain FFmpeg re-encode)",
+      "seconds": 0.220464521,
+      "realtime": 54.43052671499919,
+      "overhead": 0
+    },
+    {
+      "size": "720p",
+      "preset": "Karaoke",
+      "seconds": 0.732423471,
+      "realtime": 16.383964298162148,
+      "overhead": 2.322182942079828
+    },
+    {
+      "size": "720p",
+      "preset": "Neon Bloom",
+      "seconds": 1.6303854659999997,
+      "realtime": 7.360222628481161,
+      "overhead": 6.395228305238282
+    },
+    {
+      "size": "720p",
+      "preset": "Auto Contrast",
+      "seconds": 1.1851622769999994,
+      "realtime": 10.125195707692953,
+      "overhead": 4.3757505816548115
+    },
+    {
+      "size": "1080p",
+      "preset": "(plain FFmpeg re-encode)",
+      "seconds": 0.2795551919999998,
+      "realtime": 42.925334042803286,
+      "overhead": 0
+    },
+    {
+      "size": "1080p",
+      "preset": "Karaoke",
+      "seconds": 1.3044496289999987,
+      "realtime": 9.199282006158638,
+      "overhead": 3.66616133890298
+    },
+    {
+      "size": "1080p",
+      "preset": "Neon Bloom",
+      "seconds": 2.812400317,
+      "realtime": 4.266817894829586,
+      "overhead": 9.060268589109237
+    },
+    {
+      "size": "1080p",
+      "preset": "Auto Contrast",
+      "seconds": 2.005021080000006,
+      "realtime": 5.984974482163532,
+      "overhead": 6.172183301821872
+    },
+    {
+      "size": "4K",
+      "preset": "(plain FFmpeg re-encode)",
+      "seconds": 0.837046924000002,
+      "realtime": 14.336113849693772,
+      "overhead": 0
+    },
+    {
+      "size": "4K",
+      "preset": "Karaoke",
+      "seconds": 4.349097954999998,
+      "realtime": 2.7591928542800566,
+      "overhead": 4.195763618862528
+    },
+    {
+      "size": "4K",
+      "preset": "Neon Bloom",
+      "seconds": 8.229026656000002,
+      "realtime": 1.4582526587455493,
+      "overhead": 8.831021917715072
+    },
+    {
+      "size": "4K",
+      "preset": "Auto Contrast",
+      "seconds": 5.902633088999996,
+      "realtime": 2.032991009107937,
+      "overhead": 6.0517349980727975
+    }
+  ],
+  "draw": [
+    {
+      "size": "720p",
+      "preset": "Karaoke",
+      "fps": 837.0874262898152,
+      "msPerFrame": 1.1946183499998977
+    },
+    {
+      "size": "720p",
+      "preset": "Neon Bloom",
+      "fps": 273.8209628160744,
+      "msPerFrame": 3.652021341666599
+    },
+    {
+      "size": "720p",
+      "preset": "Auto Contrast",
+      "fps": 471.5714877362393,
+      "msPerFrame": 2.120569258333368
+    },
+    {
+      "size": "1080p",
+      "preset": "Karaoke",
+      "fps": 559.0415054495768,
+      "msPerFrame": 1.7887759500000056
+    },
+    {
+      "size": "1080p",
+      "preset": "Neon Bloom",
+      "fps": 168.12152166553668,
+      "msPerFrame": 5.948078450000079
+    },
+    {
+      "size": "1080p",
+      "preset": "Auto Contrast",
+      "fps": 302.3276889005745,
+      "msPerFrame": 3.307669250000011
+    },
+    {
+      "size": "4K",
+      "preset": "Karaoke",
+      "fps": 136.67715667640732,
+      "msPerFrame": 7.316511583333341
+    },
+    {
+      "size": "4K",
+      "preset": "Neon Bloom",
+      "fps": 48.60693827296947,
+      "msPerFrame": 20.573194600000228
+    },
+    {
+      "size": "4K",
+      "preset": "Auto Contrast",
+      "fps": 86.48883873356274,
+      "msPerFrame": 11.562185533333347
+    }
+  ]
+}

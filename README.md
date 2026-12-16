@@ -189,6 +189,11 @@ npx captions.js burn talk.mp4 words.json --preset "Focus Box" -o out.mp4
 npx captions.js presets   # list preset names
 ```
 
+**Speed:** a 12 s 1080p vertical short burns in 1.3 s with Karaoke and under 3 s
+with the heaviest presets, 4–9× faster than real time on a desktop CPU (i5-14600K);
+4K runs at 1.5–3× real time. Every preset draws a 1080p frame in 2–6.5 ms. Numbers,
+method and how to run it on your machine: [`packages/server/bench`](./packages/server/bench).
+
 Preset fonts are fetched from Google Fonts on first use and cached. Presets are
 written for a 480 px tall frame (`REFERENCE_HEIGHT`); at any other size the font,
 outlines, shadows, spacing and boxes all grow by `frameScale(height)`, the same rule
