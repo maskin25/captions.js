@@ -1,6 +1,6 @@
 {
   "name": "@captionsjs/server",
-  "version": "0.2.0-rc.3",
+  "version": "0.2.0",
   "description": "Burn captions.js animated word-level captions into video with FFmpeg — same renderer as the browser preview, no headless browser.",
   "license": "MIT",
   "repository": {

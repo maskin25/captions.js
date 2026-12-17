@@ -1,6 +1,6 @@
 # Installs the packages the way users will, before they reach npm: packs them,
-# publishes the tarballs to a throwaway local registry with the `next` tag,
-# then runs `npx captions.js@next burn` from an empty folder on every OS and
+# publishes the tarballs to a throwaway local registry with the release's tag
+# (`next` or `latest`), then runs `npx captions.js@<tag> burn` from an empty folder on every OS and
 # Node version, and builds fresh Vite and Next.js apps with npm, pnpm and bun.
 # Runs on release branches and on demand; see RELEASING.md.
 name: Release check
@@ -67,7 +67,7 @@ jobs:
           name: tarballs
           path: tarballs
       - run: scripts/release-check/registry.sh tarballs
-      - name: npx captions.js@next burn, from an empty folder
+      - name: npx captions.js burn, from an empty folder
         env:
           NPM_CONFIG_REGISTRY: http://127.0.0.1:4873/
         run: scripts/release-check/burn.sh

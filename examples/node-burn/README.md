@@ -14,7 +14,7 @@ node burn.mjs talk.mp4 talk.json talk.out.mp4  # your own video and transcript
 ```
 
 Needs FFmpeg (`ffmpeg` and `ffprobe` on PATH). In your own project:
-`npm install @captionsjs/server@next captions.js@next`.
+`npm install @captionsjs/server captions.js`.
 
 `pnpm --filter example-node-burn test` typechecks the script, runs it and
 checks the output.

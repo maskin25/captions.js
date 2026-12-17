@@ -20,9 +20,9 @@ node caption.mjs talk.mp4 "Focus Box"   # same transcript, another style
 - Word timestamps come from `whisper-1` with `verbose_json` and
   `timestamp_granularities[]=word`. captions.js reads that response as it is.
 - Already transcribing locally (whisper, faster-whisper, WhisperX,
-  whisper.cpp)? Skip this script: `npx captions.js@next burn talk.mp4 talk.json`.
+  whisper.cpp)? Skip this script: `npx captions.js burn talk.mp4 talk.json`.
 
-Needs FFmpeg. In your own project: `npm install @captionsjs/server@next`.
+Needs FFmpeg. In your own project: `npm install @captionsjs/server`.
 
 `pnpm --filter example-whisper-to-video test` runs the script against a local
 stand-in for the OpenAI API, so it needs no key and makes no paid calls.

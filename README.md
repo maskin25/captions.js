@@ -46,10 +46,10 @@ curl https://api.openai.com/v1/audio/transcriptions \
 **2. Burn the captions in.**
 
 ```bash
-npx captions.js@next burn clip.mp4 clip.json --preset "Focus Box"
+npx captions.js burn clip.mp4 clip.json --preset "Focus Box"
 ```
 
-This writes `clip.captions.mp4`. `npx captions.js@next presets` lists the
+This writes `clip.captions.mp4`. `npx captions.js presets` lists the
 other styles.
 
 **3. Preview the same captions live.** Save this as `index.html` next to the
@@ -58,7 +58,7 @@ two files:
 ```html
 <video id="video" src="clip.mp4" controls playsinline width="360"></video>
 <script type="module">
-  import captionsjs, { getPreset, toCaptions } from "https://esm.sh/captions.js@next";
+  import captionsjs, { getPreset, toCaptions } from "https://esm.sh/captions.js@2";
 
   const transcript = await fetch("clip.json").then((res) => res.json());
 
@@ -104,10 +104,6 @@ npm install captions.js konva
 # or
 pnpm add captions.js konva
 ```
-
-> **2.0 is in release candidate.** Until it is final, install it from the `next`
-> tag: `npm install captions.js@next konva` (likewise `@captionsjs/react@next`
-> and `@captionsjs/server@next`). Everything marked "2.0" below needs it.
 
 Konva is a peer dependency, so your app keeps a single copy.
 
@@ -263,7 +259,7 @@ const captions = trackToCaptions(track);
 ```
 
 > The formats beyond Deepgram, Whisper and plain arrays, `CaptionTrack` and
-> `validate()` arrive in 2.0 (`captions.js@next`); 1.10 does not have them.
+> `validate()` are new in 2.0; 1.10 does not have them.
 
 ## Speakers
 

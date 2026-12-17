@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## captions.js 2.0.0 · @captionsjs/server 0.2.0 · @captionsjs/react 0.1.0 — 2026-12-17
+
+**captions.js 2.0 is out.** It is the same code as 2.0.0-rc.3, now on the
+`latest` tag: `npm install captions.js konva`, `npx captions.js burn`. The
+Docker image `maskin25/captions.js-render:latest` moves to server 0.2.0.
+Coming from 1.x? Read [MIGRATION.md](./MIGRATION.md). The release candidates
+below list every change.
+
+What 2.0 brings, in short:
+
+- **44 presets**, 18 of them new, plus `customizePreset` for your accent color,
+  font and text color, in code and on the CLI.
+- **Every transcript format:** Whisper (OpenAI, faster-whisper, WhisperX,
+  whisper.cpp), Deepgram, AssemblyAI, ElevenLabs, SRT and WebVTT, through
+  `toCaptions` or `CaptionTrack` with `validate()`.
+- **Same layout in the browser and the export:** line breaks measured in font
+  units, decorations scaled with the frame.
+- **Speakers, safe areas** (TikTok, Reels, Shorts) and **emphasis** with LLM
+  annotations.
+- **`@captionsjs/react`**: `<Captions>` and `useCaptions`.
+- **Custom effects** (`registerEffect`, beta).
+- **The server**: `burnCaptions` and `npx captions.js burn` without a browser,
+  a Docker image with an HTTP service, and a
+  [benchmark](./packages/server/bench) (a 12 s 1080p clip in 1.3 s).
+
+Since rc.3: the benchmark, and the README promises the same layout rather
+than the same pixels.
+
 ## captions.js 2.0.0-rc.3 · @captionsjs/server 0.2.0-rc.3 · @captionsjs/react 0.1.0-rc.2 — 2026-12-16
 
 Third release candidate, published with the `next` tag. No API changes since
