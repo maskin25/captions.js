@@ -6,7 +6,7 @@ One `renderFrame` function draws word-level animated captions onto a canvas.
 In the browser it runs every frame as an overlay on top of a `<video>` element.
 In Node it runs on the same Konva scene graph through skia-canvas and pipes frames
 straight into FFmpeg. What your user styles in the editor is exactly what comes out
-of the render — same code, same pixels, no browser in production.
+of the render — same code, same layout, no browser in production.
 
 [**Website**](https://captionsjs.dev) · [**Try it on your video**](https://captionsjs.dev/try) · [**Docs**](https://captionsjs.dev/docs) · [**API Reference**](https://captionsjs.dev/docs/api) · [**Storybook**](https://main--68e681805917843931c33a87.chromatic.com) · [**Changelog**](https://captionsjs.dev/changelog)
 
@@ -197,7 +197,7 @@ method and how to run it on your machine: [`packages/server/bench`](./packages/s
 Preset fonts are fetched from Google Fonts on first use and cached. Presets are
 written for a 480 px tall frame (`REFERENCE_HEIGHT`); at any other size the font,
 outlines, shadows, spacing and boxes all grow by `frameScale(height)`, the same rule
-as the browser overlay, so the export looks exactly like the preview. Line breaks are measured in font units, so the preview and the export
+as the browser overlay, so the export looks like the preview. Line breaks are measured in font units, so the preview and the export
 break lines in the same places at any size. Browser and server draw text with
 different engines (Chromium vs Skia), so glyph edges can differ by a pixel; every
 preset is measured against the browser in [`docs/v2/parity.md`](./docs/v2/parity.md). Driving `renderFrame` yourself (custom pipelines, other encoders): load every
