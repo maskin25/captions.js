@@ -10,7 +10,7 @@ pnpm --filter captions.js build
 pnpm --filter example-browser-vite dev
 ```
 
-In your own project: `npm install captions.js@next konva`.
+In your own project: `npm install captions.js konva`.
 
 `pnpm --filter example-browser-vite test` builds the app and checks it in
 headless Chromium (`npx playwright install chromium` once).
