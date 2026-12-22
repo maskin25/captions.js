@@ -1,7 +1,7 @@
 # @captionsjs/react
 
 Animated word-level captions over a `<video>` in React, drawn by
-[captions.js](https://captionsjs.dev). The same styles render on the server
+[captions.js](https://captionsjs.dev/?utm_source=npm&utm_medium=readme). The same styles render on the server
 with `@captionsjs/server`, so a preview in your app matches the burned-in video.
 
 ```bash

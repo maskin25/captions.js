@@ -2,13 +2,17 @@
 
 ### The same caption renderer in your live preview and in your FFmpeg pipeline. Same layout, same motion, visually identical — no headless browser.
 
+<p align="center">
+  <a href="https://captionsjs.dev/blog/captions-js-2-0?utm_source=github&utm_medium=readme"><img src="https://cdn.captionsjs.dev/readme/captions-js-2-0-v1.webp" width="800" alt="Five caption styles rendered by captions.js 2.0: Keyword Blowup, Emoji Beat, Impact Shake, Speaker Tags and Old Money"></a>
+</p>
+
 One `renderFrame` function draws word-level animated captions onto a canvas.
 In the browser it runs every frame as an overlay on top of a `<video>` element.
 In Node it runs on the same Konva scene graph through skia-canvas and pipes frames
 straight into FFmpeg. What your user styles in the editor is exactly what comes out
 of the render — same code, same layout, no browser in production.
 
-[**Website**](https://captionsjs.dev) · [**Try it on your video**](https://captionsjs.dev/try) · [**Docs**](https://captionsjs.dev/docs) · [**API Reference**](https://captionsjs.dev/docs/api) · [**Storybook**](https://main--68e681805917843931c33a87.chromatic.com) · [**Changelog**](https://captionsjs.dev/changelog)
+[**Website**](https://captionsjs.dev/?utm_source=github&utm_medium=readme) · [**Try it on your video**](https://captionsjs.dev/try?utm_source=github&utm_medium=readme) · [**Docs**](https://captionsjs.dev/docs?utm_source=github&utm_medium=readme) · [**API Reference**](https://captionsjs.dev/docs/api?utm_source=github&utm_medium=readme) · [**Storybook**](https://main--68e681805917843931c33a87.chromatic.com) · [**Changelog**](https://captionsjs.dev/changelog?utm_source=github&utm_medium=readme)
 
 ```bash
 npx captions.js burn talk.mp4 words.json --preset Karaoke
@@ -431,7 +435,7 @@ the words back from a layer can skip them. Size everything from the word's own
   Keyword Blowup, Blur Focus, Emoji Beat, Impact Shake, Arc Baseline and
   Auto Contrast, new in 2.0;
   each a plain object you can clone and edit. `getPreset("Karaoke")` fetches one by name.
-  **[See them all animated →](https://captionsjs.dev/styles)** or scrub through each one frame by
+  **[See them all animated →](https://captionsjs.dev/styles?utm_source=github&utm_medium=readme)** or scrub through each one frame by
   frame in [Storybook](https://main--68e681805917843931c33a87.chromatic.com).
 - **28 animations** — `bounce`, `pop`, `scale`, `box`, `box-word`, `underline`,
   `slide-left`, `slide-up`, `slide-down`, `none`, and in 2.0 `spring`, `highlight-sweep`,
