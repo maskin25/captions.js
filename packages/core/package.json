@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": false,
   "license": "MIT",
-  "homepage": "https://captionsjs.dev",
+  "homepage": "https://captionsjs.dev/?utm_source=npm&utm_medium=homepage",
   "repository": {
     "type": "git",
     "url": "https://github.com/maskin25/captions.js"
@@ -66,7 +66,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "prepublishOnly": "cp ../../README.md ./README.md && pnpm run build",
+    "prepublishOnly": "node ../../scripts/npm-readme.mjs && pnpm run build",
     "postpublish": "rm -f README.md",
     "test": "node test/types-smoke.mjs && node test/adapters.test.mjs && node test/annotations.test.mjs",
     "api:check": "api-extractor run",
